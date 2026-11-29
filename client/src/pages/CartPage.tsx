@@ -1,10 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { DataTable } from 'primereact/datatable';
+import { Column } from 'primereact/column';
+import { Card } from 'primereact/card';
+import { Button } from 'primereact/button';
 import cart from '../utils/cart';
+import type { CartItem } from '../types';
 import './CartPage.css';
 
 function CartPage() {
-  const [cartItems, setCartItems] = useState([]);
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -16,15 +21,34 @@ function CartPage() {
     return () => unsubscribe();
   }, []);
 
-  const removeItem = (id) => cart.remove(id);
-  const increaseQuantity = (item) => cart.add(item);
-  const decreaseQuantity = (id) => cart.decreaseQuantity(id);
+  const removeItem = (id: number) => cart.remove(id);
+  const increaseQuantity = (item: CartItem) => cart.add(item);
+  const decreaseQuantity = (id: number) => cart.decreaseQuantity(id);
   const clearCart = () => cart.clear();
   const handleCheckout = () => navigate('/login');
 
   const subtotal = cartItems.reduce((total, item) => total + item.price * item.quantity, 0);
   const shipping = 20.00; // Example fixed shipping
   const total = subtotal + shipping;
+
+  const productBody = (item: CartItem) => (
+    <div className="flex align-items-center">
+      <img src={item.image} alt={item.name} className="cart-item-image mr-3" />
+      <h5>{item.name}</h5>
+    </div>
+  );
+
+  const quantityBody = (item: CartItem) => (
+    <div className="flex justify-content-center align-items-center">
+      <Button icon="pi pi-minus-circle" text rounded size="small" aria-label="Diminuir quantidade" onClick={() => decreaseQuantity(item.id)} />
+      <span className="mx-2">{item.quantity}</span>
+      <Button icon="pi pi-plus-circle" text rounded size="small" aria-label="Aumentar quantidade" onClick={() => increaseQuantity(item)} />
+    </div>
+  );
+
+  const removeBody = (item: CartItem) => (
+    <Button icon="pi pi-trash" size="small" severity="danger" aria-label="Remover item" onClick={() => removeItem(item.id)} />
+  );
 
   return (
     <div className="container my-5 cart-container">
@@ -35,75 +59,38 @@ function CartPage() {
           <p>Seu carrinho está vazio. <Link to="/">Continue comprando</Link>.</p>
         </div>
       ) : (
-        <div className="row">
-          <div className="col-lg-8">
-            <div className="table-responsive">
-              <table className="table cart-items">
-                <thead>
-                  <tr>
-                    <th scope="col">Produto</th>
-                    <th scope="col">Preço</th>
-                    <th scope="col" className="text-center">Quantidade</th>
-                    <th scope="col" className="text-end">Total</th>
-                    <th scope="col"></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {cartItems.map(item => (
-                    <tr key={item.id} className="cart-item-row">
-                      <td>
-                        <div className="d-flex align-items-center">
-                          <img src={item.image} alt={item.name} className="cart-item-image me-3" />
-                          <div>
-                            <h5>{item.name}</h5>
-                          </div>
-                        </div>
-                      </td>
-                      <td>R$ {item.price.toFixed(2)}</td>
-                      <td>
-                        <div className="d-flex justify-content-center align-items-center">
-                          <button className="btn btn-sm" onClick={() => decreaseQuantity(item.id)}><i className="bi bi-dash-circle"></i></button>
-                          <span className="mx-2">{item.quantity}</span>
-                          <button className="btn btn-sm" onClick={() => increaseQuantity(item)}><i className="bi bi-plus-circle"></i></button>
-                        </div>
-                      </td>
-                      <td className="text-end">R$ {(item.price * item.quantity).toFixed(2)}</td>
-                      <td className="text-end">
-                        <button onClick={() => removeItem(item.id)} className="btn btn-sm btn-danger"><i className="bi bi-trash"></i></button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+        <div className="grid">
+          <div className="col-12 lg:col-8">
+            <DataTable value={cartItems} dataKey="id" className="cart-items">
+              <Column header="Produto" body={productBody} />
+              <Column header="Preço" bodyClassName="white-space-nowrap" body={(item: CartItem) => `R$ ${item.price.toFixed(2)}`} />
+              <Column header="Quantidade" alignHeader="center" body={quantityBody} />
+              <Column header="Total" alignHeader="right" align="right" bodyClassName="white-space-nowrap" body={(item: CartItem) => `R$ ${(item.price * item.quantity).toFixed(2)}`} />
+              <Column align="right" body={removeBody} />
+            </DataTable>
           </div>
-          <div className="col-lg-4">
-            <div className="card cart-summary">
-              <div className="card-body">
-                <h5 className="card-title">Resumo da Compra</h5>
-                <ul className="list-group list-group-flush">
-                  <li className="list-group-item d-flex justify-content-between">
-                    <span>Subtotal:</span>
-                    <span>R$ {subtotal.toFixed(2)}</span>
-                  </li>
-                  <li className="list-group-item d-flex justify-content-between">
-                    <span>Frete:</span>
-                    <span>R$ {shipping.toFixed(2)}</span>
-                  </li>
-                  <li className="list-group-item d-flex justify-content-between total">
-                    <strong>Total:</strong>
-                    <strong>R$ {total.toFixed(2)}</strong>
-                  </li>
-                </ul>
-                <div className="d-grid gap-2 mt-4">
-                  <button onClick={handleCheckout} className="btn btn-primary checkout-button">Finalizar Compra</button>
-                  <Link to="/" className="btn btn-outline-secondary continue-shopping-button">Continuar Comprando</Link>
-                  <button onClick={clearCart} className="btn btn-outline-danger clear-cart-button">
-                    <i className="bi bi-trash me-2"></i>Limpar Carrinho
-                   </button>
-                </div>
+          <div className="col-12 lg:col-4">
+            <Card className="cart-summary" title="Resumo da Compra">
+              <ul className="summary-list">
+                <li>
+                  <span>Subtotal:</span>
+                  <span>R$ {subtotal.toFixed(2)}</span>
+                </li>
+                <li>
+                  <span>Frete:</span>
+                  <span>R$ {shipping.toFixed(2)}</span>
+                </li>
+                <li className="total">
+                  <strong>Total:</strong>
+                  <strong>R$ {total.toFixed(2)}</strong>
+                </li>
+              </ul>
+              <div className="flex flex-column gap-2 mt-4">
+                <Button label="Finalizar Compra" onClick={handleCheckout} className="checkout-button" />
+                <Button label="Continuar Comprando" onClick={() => navigate('/')} className="continue-shopping-button" />
+                <Button label="Limpar Carrinho" icon="pi pi-trash" onClick={clearCart} className="clear-cart-button" />
               </div>
-            </div>
+            </Card>
           </div>
         </div>
       )}

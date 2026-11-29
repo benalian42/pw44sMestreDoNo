@@ -1,18 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import { Fragment, useState, useEffect } from 'react';
 import { Routes, Route } from 'react-router-dom';
-import Header from './components/header.jsx';
-import Footer from './components/footer.jsx';
-import Home from './pages/Home.jsx';
-import ProductPage from './pages/ProductPage.jsx';
-import CartPage from './pages/CartPage.jsx';
-import Notification from './components/Notification.jsx';
-import Login from './pages/Login.jsx'; // Import actual Login component
-import Register from './pages/Register.jsx'; // Import actual Register component
-import cart from './utils/cart.js'; // Import the cart object
+import Header from './components/header';
+import Footer from './components/footer';
+import Home from './pages/Home';
+import ProductPage from './pages/ProductPage';
+import CartPage from './pages/CartPage';
+import Notification from './components/Notification';
+import Login from './pages/Login'; // Import actual Login component
+import Register from './pages/Register'; // Import actual Register component
+import cart from './utils/cart'; // Import the cart object
+import type { NotificationState } from './types';
 
 
 function App() {
-  const [notification, setNotification] = useState({
+  const [notification, setNotification] = useState<NotificationState>({
     show: false,
     message: '',
     x: 0,
@@ -29,7 +30,7 @@ function App() {
   }, []);
 
   return (
-      <React.Fragment>
+      <Fragment>
         <Header cartItemCount={cartItemCount} />
         <Notification notification={notification} />
         <main>
@@ -42,7 +43,7 @@ function App() {
           </Routes>
         </main>
         <Footer />
-      </React.Fragment>
+      </Fragment>
   );
 }
 

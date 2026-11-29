@@ -1,13 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
+import { Button } from 'primereact/button';
 import './Home.css'; 
-import ProductCard from '../components/cardProduto.jsx';
+import ProductCard from '../components/cardProduto';
+import type { Product, SetNotification } from '../types';
 
-function Home({ setNotification }) {
-  const [allProducts, setAllProducts] = useState([]);
-  const [products, setProducts] = useState([]);
+interface HomeProps {
+  setNotification: SetNotification;
+}
+
+function Home({ setNotification }: HomeProps) {
+  const [allProducts, setAllProducts] = useState<Product[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [categories, setCategories] = useState([]);
+  const [error, setError] = useState<Error | null>(null);
+  const [categories, setCategories] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('Todos');
 
   useEffect(() => {
@@ -16,7 +22,7 @@ function Home({ setNotification }) {
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
         }
-        return response.json();
+        return response.json() as Promise<Product[]>;
       })
       .then(data => {
         setAllProducts(data);
@@ -26,7 +32,7 @@ function Home({ setNotification }) {
         const uniqueCategories = ['Todos', ...new Set(data.map(product => product.category))];
         setCategories(uniqueCategories);
       })
-      .catch(error => {
+      .catch((error: Error) => {
         setError(error);
         setLoading(false);
       });
@@ -54,19 +60,18 @@ function Home({ setNotification }) {
 
       <div className="category-menu">
         {categories.map(category => (
-          <button
+          <Button
             key={category}
+            label={category}
             className={`category-button ${selectedCategory === category ? 'active' : ''}`}
             onClick={() => setSelectedCategory(category)}
-          >
-            {category}
-          </button>
+          />
         ))}
       </div>
 
-      <div className="row">
+      <div className="grid">
         {products.map(product => (
-          <div key={product.id} className="col-lg-3 col-md-4 col-sm-6 mb-4">
+          <div key={product.id} className="col-12 sm:col-6 md:col-4 lg:col-3 mb-3">
             <ProductCard product={product} setNotification={setNotification} />
           </div>
         ))}

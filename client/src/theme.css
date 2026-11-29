@@ -1,0 +1,87 @@
+/*
+ * Paleta do projeto aplicada sobre o tema do PrimeReact.
+ * As cores vêm das variáveis de index.css (--cor-*); aqui só se redireciona
+ * o que o tema traz fixo (azul padrão) para elas.
+ */
+
+.p-component {
+  font-family: var(--fonte-primaria), system-ui, Avenir, Helvetica, Arial, sans-serif;
+}
+
+/* Botões: azul secundário, hover laranja */
+.p-button {
+  background: var(--cor-secundaria);
+  border-color: var(--cor-secundaria);
+  color: #fff;
+}
+
+.p-button:not(:disabled):hover {
+  background: var(--cor-destaque);
+  border-color: var(--cor-destaque);
+  color: #fff;
+}
+
+.p-button:focus-visible,
+.p-button:not(:disabled):focus {
+  box-shadow: 0 0 0 0.2rem rgba(77, 121, 218, 0.35);
+}
+
+.p-button.p-button-danger {
+  background: #dc3545;
+  border-color: #dc3545;
+}
+
+.p-button.p-button-danger:not(:disabled):hover {
+  background: #bb2d3b;
+  border-color: #bb2d3b;
+}
+
+/* Campos de texto: borda na cor primária */
+.p-inputtext {
+  border-color: var(--cor-primaria);
+  color: var(--cor-fonte);
+}
+
+.p-inputtext:enabled:hover {
+  border-color: var(--cor-destaque);
+}
+
+.p-inputtext:enabled:focus {
+  border-color: var(--cor-destaque);
+  box-shadow: 0 0 0 0.2rem rgba(230, 126, 34, 0.25);
+}
+
+.p-inputtext.p-invalid.p-component {
+  border-color: #dc3545;
+}
+
+.p-error {
+  color: #dc3545;
+}
+
+/* Cards */
+.p-card {
+  color: var(--cor-fonte);
+  border: 1px solid var(--cor-primaria);
+  box-shadow: none;
+}
+
+/* Tabelas */
+.p-datatable .p-datatable-thead > tr > th {
+  background: var(--cor-fundo);
+  color: var(--cor-fonte);
+  border-color: var(--cor-primaria);
+}
+
+.p-datatable .p-datatable-tbody > tr {
+  color: var(--cor-fonte);
+}
+
+.p-datatable .p-datatable-tbody > tr > td {
+  border-color: var(--cor-primaria);
+}
+
+/* Badge do carrinho */
+.p-badge.p-badge-danger {
+  background: #dc3545;
+}

@@ -1,6 +1,17 @@
+.main-image {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.375rem;
+}
+
 .thumbnail {
   width: 80px;
   height: 80px;
+  padding: 0.25rem;
+  background-color: #fff;
+  border: 1px solid #dee2e6;
+  border-radius: 0.375rem;
+  object-fit: cover;
   cursor: pointer;
 }
 
@@ -26,19 +37,21 @@
   line-height: 1.6;
 }
 
-.add-to-cart-button.btn-primary {
-  background-color: var(--cor-secundaria);
-  border-color: var(--cor-secundaria);
-}
-
-.add-to-cart-button.btn-primary:hover {
-  background-color: var(--cor-destaque);
-  border-color: var(--cor-destaque);
-}
-
 .freight-calculator h3 {
   font-family: var(--fonte-primaria);
   color: var(--cor-fonte);
+}
+
+.freight-calculator .p-button.p-button-outlined {
+  background: transparent;
+  color: var(--cor-fonte);
+  border-color: var(--cor-primaria);
+}
+
+.freight-calculator .p-button.p-button-outlined:not(:disabled):hover {
+  background: var(--cor-destaque);
+  border-color: var(--cor-destaque);
+  color: #fff;
 }
 
 .with-discount {

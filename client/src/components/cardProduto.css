@@ -1,6 +1,7 @@
 .product-card {
   border-color: var(--cor-primaria);
   transition: transform 0.2s;
+  overflow: hidden;
 }
 
 .product-card:hover {
@@ -8,18 +9,50 @@
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
+/* Imagem no topo, descrição ocupando o meio e preço + botão colados embaixo */
+.product-card.p-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.product-card .p-card-body {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  padding: 1rem;
+}
+
+.product-card .p-card-content {
+  flex-grow: 1;
+  padding: 0;
+}
+
+.product-card .p-card-footer {
+  padding: 0;
+}
+
+.product-card .p-card-title {
+  font-size: 1.25rem;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+}
+
 .card-img-top {
+  display: block;
+  width: 100%;
   height: 200px;
   object-fit: cover;
 }
 
-.card-title a {
+.card-title a,
+.product-card .p-card-title a {
   text-decoration: none;
   color: var(--cor-fonte);
   font-family: var(--fonte-primaria);
 }
 
 .card-text {
+  margin: 0;
   font-size: 0.9rem;
   color: var(--cor-fonte);
 }
@@ -30,12 +63,6 @@
   color: var(--cor-destaque);
 }
 
-.product-card .btn-primary {
-  background-color: var(--cor-secundaria);
-  border-color: var(--cor-secundaria);
-}
-
-.product-card .btn-primary:hover {
-  background-color: var(--cor-destaque);
-  border-color: var(--cor-destaque);
+.product-card .price {
+  margin: 1rem 0 0.5rem;
 }

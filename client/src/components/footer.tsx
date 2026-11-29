@@ -1,4 +1,3 @@
-import React from 'react';
 import './footer.css'; // Import the CSS file
 
 function Footer() {
@@ -11,18 +10,14 @@ function Footer() {
           <a href="https://instagram.com" target="_blank" rel="noopener noreferrer">Instagram</a>
           <a href="https://facebook.com" target="_blank" rel="noopener noreferrer">Facebook</a>
         </div>
-        <div className='cards'>
-          <div>
-            <i className='bi bi-credit-card'>ELO</i>
-          </div>
-          <div>
-            <i className='bi bi-credit-card'>Master</i>
-          </div>
-          <div>
-            <i className='bi bi-credit-card'>Visa</i>
-          </div>
+        <div className="cards">
+          {['ELO', 'Master', 'Visa'].map(card => (
+            <div key={card}>
+              <i className="pi pi-credit-card mr-1"></i>
+              <span>{card}</span>
+            </div>
+          ))}
         </div>
-        
       </div>
     </footer>
   );

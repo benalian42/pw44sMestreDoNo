@@ -1,7 +1,11 @@
-import React from 'react';
 import './Notification.css';
+import type { NotificationState } from '../types';
 
-function Notification({ notification }) {
+interface NotificationProps {
+  notification: NotificationState;
+}
+
+function Notification({ notification }: NotificationProps) {
   const { show, message, x, y } = notification;
 
   const style = {

@@ -1,16 +1,29 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import type { ChangeEvent, FormEvent } from 'react';
+import { Button } from 'primereact/button';
+import { Message } from 'primereact/message';
+import FormField from '../components/FormField';
+import { getUsers } from '../utils/users';
+import type { FormMessage } from '../types';
 import './Form.css';
 
+interface LoginForm {
+  email: string;
+  password: string;
+}
+
+type LoginErrors = Partial<Record<keyof LoginForm, string>>;
+
 function Login() {
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<LoginForm>({
     email: '',
     password: '',
   });
 
-  const [errors, setErrors] = useState({});
-  const [message, setMessage] = useState('');
+  const [errors, setErrors] = useState<LoginErrors>({});
+  const [message, setMessage] = useState<FormMessage | null>(null);
 
-  const handleOnChange = (e) => {
+  const handleOnChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData((prevData) => ({
       ...prevData,
@@ -19,7 +32,7 @@ function Login() {
   };
 
   const validate = () => {
-    let newErrors = {};
+    const newErrors: LoginErrors = {};
     if (!formData.email) {
       newErrors.email = 'E-mail é obrigatório';
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
@@ -32,20 +45,19 @@ function Login() {
     return Object.keys(newErrors).length === 0;
   };
 
-  const validaEnvio = (e) => {
+  const validaEnvio = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setMessage('');
+    setMessage(null);
     if (validate()) {
-      const users = JSON.parse(localStorage.getItem('users')) || [];
-      const user = users.find(
+      const user = getUsers().find(
         (u) => u.email === formData.email && u.password === formData.password
       );
 
       if (user) {
         localStorage.setItem('currentUser', JSON.stringify(user));
-        setMessage('Login bem-sucedido!');
+        setMessage({ severity: 'success', text: 'Login bem-sucedido!' });
       } else {
-        setMessage('E-mail ou senha inválidos.');
+        setMessage({ severity: 'error', text: 'E-mail ou senha inválidos.' });
       }
     }
   };
@@ -54,33 +66,11 @@ function Login() {
     <div className="form-container">
       <h2>Login</h2>
       <form onSubmit={validaEnvio}>
-        <div className="form-group">
-          <label htmlFor="email">E-mails:</label>
-          <input
-            type="email"
-            id="email"
-            name="email"
-            value={formData.email}
-            onChange={handleOnChange}
-            className={errors.email ? 'input-error' : ''}
-          />
-          {errors.email && <p className="error-message">{errors.email}</p>}
-        </div>
-        <div className="form-group">
-          <label htmlFor="password">Senha:</label>
-          <input
-            type="password"
-            id="password"
-            name="password"
-            value={formData.password}
-            onChange={handleOnChange}
-            className={errors.password ? 'input-error' : ''}
-          />
-          {errors.password && <p className="error-message">{errors.password}</p>}
-        </div>
-        <button type="submit">Entrar</button>
+        <FormField id="email" label="E-mails:" type="email" value={formData.email} onChange={handleOnChange} error={errors.email} />
+        <FormField id="password" label="Senha:" type="password" value={formData.password} onChange={handleOnChange} error={errors.password} />
+        <Button type="submit" label="Entrar" className="w-full" />
       </form>
-      {message && <p className="form-message">{message}</p>}
+      {message && <Message className="form-message" severity={message.severity} text={message.text} />}
     </div>
   );
 }

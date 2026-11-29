@@ -1,17 +1,28 @@
-.header .navbar {
-  padding: 1rem 0;
+.header .p-menubar {
+  background-color: var(--cor-primaria);
+  border: none;
   border-bottom: 1px solid var(--cor-primaria);
+  border-radius: 0;
+  padding: 1rem;
 }
 
 .logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-right: 1rem;
   font-size: 1.5rem;
   font-weight: bold;
   color: var(--cor-fonte);
   font-family: var(--fonte-primaria);
+  text-decoration: none;
 }
 
 .nav-link {
+  display: block;
+  padding: 0.5rem 1rem;
   color: var(--cor-fonte);
+  text-decoration: none;
 }
 
 .nav-link:hover {
@@ -20,17 +31,26 @@
   
 }
 
-.search-bar .form-control {
+/* O menu mobile do PrimeReact abre sobre um painel; mantém a mesma paleta */
+.header .p-menubar .p-menubar-button {
+  color: var(--cor-fonte);
+}
+
+.header .p-menubar .p-menubar-root-list {
+  background-color: var(--cor-primaria);
+}
+
+.search-bar .p-inputtext {
   border: 1px solid var(--cor-primaria);
 }
 
-.search-bar .btn {
+.search-bar .p-button {
   background-color: var(--cor-secundaria);
   color: white;
   border: 1px solid var(--cor-secundaria);
 }
 
-.search-bar .btn:hover {
+.search-bar .p-button:hover {
   background-color: var(--cor-destaque);
   border: 1px solid var(--cor-destaque);
 }
@@ -40,27 +60,41 @@
   padding: 0.3rem;
 }
 
-@media (min-width: 1024px) 
-{
-  .logo-image {
-    width: auto;
-    height: 3rem;
-    vertical-align: middle;
-    position: relative;
-  }
+.cart-icon .pi {
+  font-size: inherit;
 }
 
-@media (max-width: 484px) 
-{
-  .logo-image {
-    width: auto;
-    height: 3rem;
-    vertical-align: middle;
-    position: relative;
+.logo-image {
+  width: auto;
+  height: 3rem;
+  vertical-align: middle;
+  position: relative;
+}
+
+/* Telas pequenas: busca e carrinho descem para uma linha própria, abaixo da logo e do botão de menu */
+@media (max-width: 960px) {
+  .header .p-menubar {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
   }
 
-  a 
-  {
-    align-self: center;
+  .header .p-menubar .p-menubar-end {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .header .p-menubar .p-menubar-end > div {
+    justify-content: space-between;
+  }
+
+  .search-bar {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .search-bar .p-inputtext {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
   }
 }

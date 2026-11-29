@@ -1,49 +1,54 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
+import { Menubar } from 'primereact/menubar';
+import { InputText } from 'primereact/inputtext';
+import { Button } from 'primereact/button';
+import { Badge } from 'primereact/badge';
+import type { MenuItem } from 'primereact/menuitem';
+import logo from '../assets/img/logo.png';
 import './header.css'; // Import the CSS file
 
-function Header({ cartItemCount }) {
+interface HeaderProps {
+  cartItemCount: number;
+}
+
+const links: { label: string; to: string }[] = [
+  { label: 'Início', to: '/' },
+  { label: 'Produtos', to: '/produtos' },
+  { label: 'Login', to: '/login' },
+  { label: 'Cadastro', to: '/cadastro' },
+];
+
+const items: MenuItem[] = links.map(({ label, to }) => ({
+  label,
+  template: () => (
+    <Link to={to} className="nav-link">{label}</Link>
+  ),
+}));
+
+function Header({ cartItemCount }: HeaderProps) {
+  const start = (
+    <Link to="/" className="logo">
+      <span>Mestre do</span>
+      <img className="logo-image" src={logo} alt="Nó" />
+    </Link>
+  );
+
+  const end = (
+    <div className="flex align-items-center gap-3">
+      <form className="flex gap-2 search-bar" onSubmit={(e) => e.preventDefault()}>
+        <InputText type="search" placeholder="Buscar produtos..." aria-label="Buscar" />
+        <Button type="submit" icon="pi pi-search" aria-label="Buscar" />
+      </form>
+      <Link to="/carrinho" className="nav-link cart-icon flex align-items-center" aria-label="Carrinho">
+        <i className="pi pi-shopping-cart"></i>
+        {cartItemCount > 0 && <Badge value={cartItemCount} severity="danger" className="ml-1" />}
+      </Link>
+    </div>
+  );
+
   return (
     <header className="header">
-      <nav className="navbar navbar-expand-lg navbar-light" style={{ backgroundColor: 'var(--cor-primaria)' }}>
-        <div className="container-fluid">
-          <Link to="/" className="navbar-brand logo">
-            <span>Mestre do</span>
-            <img className="logo-image" src="src/assets/img/logo.png">
-            </img>
-          </Link>
-          <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-            <span className="navbar-toggler-icon"></span>
-          </button>
-          <div className="collapse navbar-collapse" id="navbarNav">
-            <ul className="navbar-nav me-auto mb-2 mb-lg-0">
-              <li className="nav-item">
-                <Link to="/" className="nav-link">Início</Link>
-              </li>
-              <li className="nav-item">
-                <Link to="/produtos" className="nav-link">Produtos</Link>
-              </li>
-              <li className="nav-item">
-                <Link to="/login" className="nav-link">Login</Link>
-              </li>
-              <li className="nav-item">
-                <Link to="/cadastro" className="nav-link">Cadastro</Link>
-              </li>
-            </ul>
-            <form className="d-flex search-bar">
-              <input className="form-control me-2" type="search" placeholder="Buscar produtos..." aria-label="Buscar" />
-              <button className="btn btn-outline-light" type="submit"><i className="bi bi-search"></i></button>
-            </form>
-            <Link to="/carrinho" className="nav-link cart-icon mx-1">
-              <i className="bi bi-cart"></i>
-              {cartItemCount > 0 && <span className="badge bg-danger ms-1">{cartItemCount}</span>}
-            </Link>
-          </div>
-        </div>
-        <div className="mobilePanel disabled">
-          teste
-        </div>
-      </nav>
+      <Menubar model={items} start={start} end={end} />
     </header>
   );
 }

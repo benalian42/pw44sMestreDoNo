@@ -1,14 +1,18 @@
+import type { CartItem, Product } from '../types';
+
 //gerar chave ao iniciar 
 const CART_STORAGE_KEY = 'mestreDoNoCart';
 
+type Listener = () => void;
+
 const cart = {
-  items: [],
-  _listeners: [],
+  items: [] as CartItem[],
+  _listeners: [] as Listener[],
 
   init() {
     const storedCart = localStorage.getItem(CART_STORAGE_KEY);
     if (storedCart) {
-      this.items = JSON.parse(storedCart);
+      this.items = JSON.parse(storedCart) as CartItem[];
     }
   },
 
@@ -17,7 +21,7 @@ const cart = {
     this._notifyListeners();
   },
 
-  add(item) {
+  add(item: Product) {
     const existingItem = this.items.find(i => i.id === item.id);
     if (existingItem) {
       existingItem.quantity++;
@@ -27,12 +31,12 @@ const cart = {
     this._save();
   },
 
-  remove(itemId) {
+  remove(itemId: number) {
     this.items = this.items.filter(item => item.id !== itemId);
     this._save();
   },
 
-  decreaseQuantity(itemId) {
+  decreaseQuantity(itemId: number) {
     const existingItem = this.items.find(i => i.id === itemId);
     if (existingItem) {
       existingItem.quantity--;
@@ -56,7 +60,7 @@ const cart = {
     return this.items.reduce((total, item) => total + item.quantity, 0);
   },
 
-  subscribe(listener) {
+  subscribe(listener: Listener) {
     this._listeners.push(listener);
     return () => {
       this._listeners = this._listeners.filter(l => l !== listener);

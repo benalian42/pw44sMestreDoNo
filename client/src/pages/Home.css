@@ -44,22 +44,14 @@ main::before {
   flex-wrap: wrap;
 }
 
-.category-button {
-  background-color: var(--cor-secundaria);
-  color: white;
-  border: none;
+.category-button.p-button {
   padding: 0.7rem 1.2rem;
   border-radius: 5px;
-  cursor: pointer;
   font-size: 1rem;
   transition: background-color 0.2s;
 }
 
-.category-button:hover {
-  background-color: var(--cor-destaque);
-}
-
-.category-button.active {
+.category-button.p-button.active {
   background-color: var(--cor-destaque);
   border: 1px solid var(--cor-secundaria);
 }

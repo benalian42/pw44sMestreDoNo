@@ -1,39 +1,34 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import type { ChangeEvent, FormEvent } from 'react';
+import { Button } from 'primereact/button';
+import { Message } from 'primereact/message';
+import FormField from '../components/FormField';
+import { getUsers, saveUsers } from '../utils/users';
+import type { FormMessage, StoredUser } from '../types';
 import './Form.css';
 
-interface FormData
-{
+interface RegisterForm {
   name: string;
   email: string;
   password: string;
   confirmPassword: string;
 }
 
-interface FormErrors {
-  name?: string;
-  email?: string;
-  password?: string;
-  confirmPassword?: string;
-}
+type RegisterErrors = Partial<Record<keyof RegisterForm, string>>;
 
-interface UserStored {
-  name: string;
-  email: string;
-  password: string;
-}
+const emptyForm: RegisterForm = {
+  name: '',
+  email: '',
+  password: '',
+  confirmPassword: '',
+};
 
 function Register() {
-  const [FormData, setFormData] = useState<FormData>({
-    name: '',
-    email: '',
-    password: '',
-    confirmPassword: '',
-  });
+  const [formData, setFormData] = useState<RegisterForm>(emptyForm);
+  const [errors, setErrors] = useState<RegisterErrors>({});
+  const [message, setMessage] = useState<FormMessage | null>(null);
 
-  const [errors, setErrors] = useState({});
-  const [message, setMessage] = useState('');
-
-  const handleChange = (e) => {
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData((prevData) => ({
       ...prevData,
@@ -42,8 +37,8 @@ function Register() {
   };
 
   const validate = () => {
-    let newErrors = {};
-    if (!FormData.name) {
+    const newErrors: RegisterErrors = {};
+    if (!formData.name) {
       newErrors.name = 'Nome é obrigatório';
     }
     if (!formData.email) {
@@ -65,87 +60,38 @@ function Register() {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setMessage('');
+    setMessage(null);
     if (validate()) {
-      const users = JSON.parse(localStorage.getItem('users')) || [];
-      const newUser = {
+      const users = getUsers();
+      const newUser: StoredUser = {
         name: formData.name,
         email: formData.email,
         password: formData.password,
       };
       if (users.some(user => user.email === newUser.email)) {
-        setMessage('E-mail já cadastrado.');
+        setMessage({ severity: 'error', text: 'E-mail já cadastrado.' });
         return;
       }
       users.push(newUser);
-      localStorage.setItem('users', JSON.stringify(users));
-      setMessage('Cadastro realizado com sucesso!');
-      setFormData({
-        name: '',
-        email: '',
-        password: '',
-        confirmPassword: '',
-      });
+      saveUsers(users);
+      setMessage({ severity: 'success', text: 'Cadastro realizado com sucesso!' });
+      setFormData(emptyForm);
     }
   };
 
   return (
-    <div className="flex justify-content-center align-items-center min-h-screen surface-ground p-3">
-      <div className="surface-card p-5 shadow-2 border-round w-full md:w-5">
-        <h2 className="text-center text-900 mb-4">Cadastro</h2>
-        <div className="form-group">
-          <label htmlFor="name">Nome:</label>
-          <input
-            type="text"
-            id="name"
-            name="name"
-            value={formData.name}
-            onChange={handleChange}
-            className={errors.name ? 'input-error' : ''}
-          />
-          {errors.name && <p className="error-message">{errors.name}</p>}
-        </div>
-        <div className="form-group">
-          <label htmlFor="email">E-mail:</label>
-          <input
-            type="email"
-            id="email"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
-            className={errors.email ? 'input-error' : ''}
-          />
-          {errors.email && <p className="error-message">{errors.email}</p>}
-        </div>
-        <div className="form-group">
-          <label htmlFor="password">Senha:</label>
-          <input
-            type="password"
-            id="password"
-            name="password"
-            value={formData.password}
-            onChange={handleChange}
-            className={errors.password ? 'input-error' : ''}
-          />
-          {errors.password && <p className="error-message">{errors.password}</p>}
-        </div>
-        <div className="form-group">
-          <label htmlFor="confirmPassword">Confirmar Senha:</label>
-          <input
-            type="password"
-            id="confirmPassword"
-            name="confirmPassword"
-            value={formData.confirmPassword}
-            onChange={handleChange}
-            className={errors.confirmPassword ? 'input-error' : ''}
-          />
-          {errors.confirmPassword && <p className="error-message">{errors.confirmPassword}</p>}
-        </div>
-        <button type="submit">Cadastrar</button>
+    <div className="form-container">
+      <h2>Cadastro</h2>
+      <form onSubmit={handleSubmit}>
+        <FormField id="name" label="Nome:" type="text" value={formData.name} onChange={handleChange} error={errors.name} />
+        <FormField id="email" label="E-mail:" type="email" value={formData.email} onChange={handleChange} error={errors.email} />
+        <FormField id="password" label="Senha:" type="password" value={formData.password} onChange={handleChange} error={errors.password} />
+        <FormField id="confirmPassword" label="Confirmar Senha:" type="password" value={formData.confirmPassword} onChange={handleChange} error={errors.confirmPassword} />
+        <Button type="submit" label="Cadastrar" className="w-full" />
       </form>
-      {message && <p className="form-message">{message}</p>}
+      {message && <Message className="form-message" severity={message.severity} text={message.text} />}
     </div>
   );
 }
