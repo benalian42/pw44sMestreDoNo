@@ -1,0 +1,4 @@
+# dependências e build
+node_modules/
+dist/
+*.local
