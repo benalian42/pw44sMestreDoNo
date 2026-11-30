@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
+import { AuthProvider } from '@/context/AuthContext'
 
 // O CSS global precisa vir antes do App: assim o CSS dos componentes (importado
 // pelo App) vem depois e consegue sobrescrever o tema do PrimeReact.
@@ -16,7 +17,9 @@ import App from './App'
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <AuthProvider>
+        <App />
+      </AuthProvider>
     </BrowserRouter>
   </StrictMode>,
 )

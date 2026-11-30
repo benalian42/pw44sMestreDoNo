@@ -5,7 +5,7 @@ import { Column } from 'primereact/column';
 import { Card } from 'primereact/card';
 import { Button } from 'primereact/button';
 import cart from '../utils/cart';
-import type { CartItem } from '../types';
+import type { CartItem } from '@/commons/types';
 import './CartPage.css';
 
 function CartPage() {
@@ -33,7 +33,7 @@ function CartPage() {
 
   const productBody = (item: CartItem) => (
     <div className="flex align-items-center">
-      <img src={item.image} alt={item.name} className="cart-item-image mr-3" />
+      <img src={item.imageUrl} alt={item.name} className="cart-item-image mr-3" />
       <h5>{item.name}</h5>
     </div>
   );

@@ -4,7 +4,7 @@ import { Button } from 'primereact/button';
 import { Message } from 'primereact/message';
 import FormField from '../components/FormField';
 import { getUsers, saveUsers } from '../utils/users';
-import type { FormMessage, StoredUser } from '../types';
+import type { FormMessage, StoredUser } from '@/commons/types';
 import './Form.css';
 
 interface RegisterForm {

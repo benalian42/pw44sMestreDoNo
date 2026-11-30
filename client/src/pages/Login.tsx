@@ -1,76 +1,64 @@
 import { useState } from 'react';
-import type { ChangeEvent, FormEvent } from 'react';
+import { useForm, Controller } from 'react-hook-form';
+import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { Button } from 'primereact/button';
 import { Message } from 'primereact/message';
-import FormField from '../components/FormField';
-import { getUsers } from '../utils/users';
-import type { FormMessage } from '../types';
+import FormField from '@/components/FormField';
+import AuthService from '@/services/auth-service';
+import { useAuth } from '@/context/hooks/use-auth';
+import type { AuthenticationResponse, FormMessage, IUserLogin } from '@/commons/types';
 import './Form.css';
 
-interface LoginForm {
-  email: string;
-  password: string;
-}
-
-type LoginErrors = Partial<Record<keyof LoginForm, string>>;
-
 function Login() {
-  const [formData, setFormData] = useState<LoginForm>({
-    email: '',
-    password: '',
-  });
-
-  const [errors, setErrors] = useState<LoginErrors>({});
+  const { control, handleSubmit, formState: { isSubmitting } } =
+    useForm<IUserLogin>({ defaultValues: { username: '', password: '' } });
   const [message, setMessage] = useState<FormMessage | null>(null);
 
-  const handleOnChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setFormData((prevData) => ({
-      ...prevData,
-      [name]: value,
-    }));
-  };
+  const { handleLogin } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const from = location.state?.from?.pathname ?? '/';
 
-  const validate = () => {
-    const newErrors: LoginErrors = {};
-    if (!formData.email) {
-      newErrors.email = 'E-mail é obrigatório';
-    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = 'E-mail inválido';
-    }
-    if (!formData.password) {
-      newErrors.password = 'Senha é obrigatória';
-    }
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const validaEnvio = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const onSubmit = async (credentials: IUserLogin) => {
     setMessage(null);
-    if (validate()) {
-      const user = getUsers().find(
-        (u) => u.email === formData.email && u.password === formData.password
-      );
-
-      if (user) {
-        localStorage.setItem('currentUser', JSON.stringify(user));
-        setMessage({ severity: 'success', text: 'Login bem-sucedido!' });
-      } else {
-        setMessage({ severity: 'error', text: 'E-mail ou senha inválidos.' });
-      }
+    const response = await AuthService.login(credentials);
+    if (response.success === true) {
+      handleLogin(response.data as AuthenticationResponse);
+      navigate(from, { replace: true });
+    } else {
+      setMessage({ severity: 'error', text: response.message ?? 'Falha ao efetuar login.' });
     }
   };
 
   return (
     <div className="form-container">
       <h2>Login</h2>
-      <form onSubmit={validaEnvio}>
-        <FormField id="email" label="E-mails:" type="email" value={formData.email} onChange={handleOnChange} error={errors.email} />
-        <FormField id="password" label="Senha:" type="password" value={formData.password} onChange={handleOnChange} error={errors.password} />
-        <Button type="submit" label="Entrar" className="w-full" />
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <Controller
+          name="username"
+          control={control}
+          rules={{ required: 'Usuário é obrigatório' }}
+          render={({ field, fieldState }) => (
+            <FormField id="username" label="Usuário:" type="text"
+              value={field.value} onChange={field.onChange}
+              error={fieldState.error?.message} />
+          )}
+        />
+        <Controller
+          name="password"
+          control={control}
+          rules={{ required: 'Senha é obrigatória' }}
+          render={({ field, fieldState }) => (
+            <FormField id="password" label="Senha:" type="password"
+              value={field.value} onChange={field.onChange}
+              error={fieldState.error?.message} />
+          )}
+        />
+        <Button type="submit" label="Entrar" className="w-full"
+          loading={isSubmitting} />
       </form>
       {message && <Message className="form-message" severity={message.severity} text={message.text} />}
+      <p>Não tem conta? <Link to="/cadastro">Cadastre-se</Link></p>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import type { CartItem, Product } from '../types';
+import type { CartItem, Product } from '@/commons/types.ts';
 
 //gerar chave ao iniciar 
 const CART_STORAGE_KEY = 'mestreDoNoCart';

@@ -8,8 +8,9 @@ import CartPage from './pages/CartPage';
 import Notification from './components/Notification';
 import Login from './pages/Login'; // Import actual Login component
 import Register from './pages/Register'; // Import actual Register component
-import cart from './utils/cart'; // Import the cart object
-import type { NotificationState } from './types';
+import cart from '@/utils/cart'; // Import the cart object
+import { RequireAuth } from '@/components/require-auth';
+import type { NotificationState } from '@/commons/types.ts';
 
 
 function App() {
@@ -35,11 +36,15 @@ function App() {
         <Notification notification={notification} />
         <main>
           <Routes>
+            {/* rotas públicas */}
             <Route path="/" element={<Home setNotification={setNotification} />} />
-            <Route path="/produtos/:id" element={<ProductPage setNotification={setNotification} />} />
             <Route path="/carrinho" element={<CartPage />} />
             <Route path="/login" element={<Login />} />
-            <Route path="/cadastro" element={<Register />} />
+
+            {/* protegidas */}
+              <Route element={<RequireAuth />}>
+              <Route path="/teste-auth" element={<h1>Área protegida</h1>} />
+            </Route>
           </Routes>
         </main>
         <Footer />

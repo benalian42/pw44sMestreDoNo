@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Button } from 'primereact/button';
 import './Home.css'; 
 import ProductCard from '../components/cardProduto';
-import type { Product, SetNotification } from '../types';
+import type { Product, SetNotification } from '@/commons/types';
 
 interface HomeProps {
   setNotification: SetNotification;

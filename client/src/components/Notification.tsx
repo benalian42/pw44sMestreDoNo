@@ -1,5 +1,5 @@
 import './Notification.css';
-import type { NotificationState } from '../types';
+import type { NotificationState } from '@/commons/types';
 
 interface NotificationProps {
   notification: NotificationState;

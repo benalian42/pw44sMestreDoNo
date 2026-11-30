@@ -22,7 +22,7 @@ function FormField({ id, label, type, value, onChange, error }: FormFieldProps) 
           value={value}
           onChange={onChange}
           feedback={false}
-          invalid={!!error}
+          invalid={Boolean(error)}
           className="w-full"
           inputClassName="w-full"
         />
@@ -33,7 +33,7 @@ function FormField({ id, label, type, value, onChange, error }: FormFieldProps) 
           name={id}
           value={value}
           onChange={onChange}
-          invalid={!!error}
+          invalid={Boolean(error)}
           className="w-full"
         />
       )}

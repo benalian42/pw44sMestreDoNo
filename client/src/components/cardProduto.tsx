@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Card } from 'primereact/card';
 import { Button } from 'primereact/button';
 import cart from '../utils/cart';
-import type { Product, SetNotification } from '../types';
+import type { Product, SetNotification } from '@/commons/types.ts';
 import './cardProduto.css';
 
 interface ProductCardProps {
@@ -28,7 +28,7 @@ function ProductCard({ product, setNotification }: ProductCardProps) {
 
   const header = (
     <Link to={`/produtos/${product.id}`}>
-      <img src={product.image} className="card-img-top" alt={product.name} />
+      <img src={product.imageUrl} className="card-img-top" alt={product.name} />
     </Link>
   );
 

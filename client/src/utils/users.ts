@@ -1,4 +1,4 @@
-import type { StoredUser } from '../types';
+import type { StoredUser } from '@/commons/types.ts';
 
 const USERS_STORAGE_KEY = 'users';
 

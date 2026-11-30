@@ -14,12 +14,13 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "helmet": "^8.1.0",
+    "axios": "^1.21.1",
     "primeflex": "^4.0.0",
     "primeicons": "^8.0.2",
     "primereact": "^10.9.9",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
+    "react-hook-form": "^7.92.0",
     "react-router-dom": "^7.9.5"
   },
   "devDependencies": {

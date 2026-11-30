@@ -4,7 +4,7 @@ import { useParams } from 'react-router-dom';
 import { InputText } from 'primereact/inputtext';
 import { Button } from 'primereact/button';
 import cart from '../utils/cart';
-import type { Product, SetNotification } from '../types';
+import type { Product, SetNotification } from '@/commons/types';
 import './ProductPage.css';
 
 interface ProductPageProps {
@@ -32,7 +32,7 @@ function ProductPage({ setNotification }: ProductPageProps) {
         const foundProduct = data.find(p => p.id === parseInt(id ?? ''));
         if (foundProduct) {
           setProduct(foundProduct);
-          setMainImage(foundProduct.image); // Set initial main image
+          setMainImage(foundProduct.imageUrl); // Set initial main image
         } else {
           setError(new Error('Produto não encontrado.'));
         }
@@ -84,7 +84,7 @@ function ProductPage({ setNotification }: ProductPageProps) {
     return <div className="container text-center mt-5">Produto não encontrado.</div>;
   }
 
-  const images = [product.image, product.image, product.image]; 
+  const images = [product.imageUrl, product.imageUrl, product.imageUrl]; 
 
   return (
     <div className="container my-5">
