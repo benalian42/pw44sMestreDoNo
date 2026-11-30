@@ -23,6 +23,9 @@ headers {
 
 body {
   {
+    "addressId": {{addressId}},
+    "paymentMethod": "PIX",
+    "shipping": 15.00,
     "items": [
       {
         "productId": 1,
@@ -50,6 +53,11 @@ tests {
     expect(res.body.items.length).to.equal(2);
   });
 
+  test("Deve guardar endereço e pagamento", function() {
+    expect(res.body.paymentMethod).to.equal("PIX");
+    expect(res.body.addressId).to.be.a('number');
+  });
+
   test("Deve calcular o total", function() {
     expect(res.body.total).to.be.a('number');
   });
@@ -58,5 +66,6 @@ tests {
 docs {
   Cria um pedido para o usuário autenticado.
   Informe os itens com "productId" (ids de produtos existentes) e "quantity".
-  O preço é buscado do produto quando não informado; o total é calculado automaticamente.
+  Obrigatórios: "addressId" (endereço do PRÓPRIO usuário; rode "Create Address" antes, que guarda a variável addressId), "paymentMethod" (CREDIT_CARD, DEBIT_CARD, PIX ou BOLETO) e "items".
+  "shipping" (frete) é opcional. O preço de cada item vem SEMPRE do produto no banco (preço enviado é ignorado); subtotal e total são calculados pelo servidor.
 }

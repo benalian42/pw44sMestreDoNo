@@ -1,9 +1,12 @@
 package br.edu.utfpr.pb.pw44s.server;
 
 import br.edu.utfpr.pb.pw44s.server.dto.*;
+import br.edu.utfpr.pb.pw44s.server.model.Address;
 import br.edu.utfpr.pb.pw44s.server.model.Category;
+import br.edu.utfpr.pb.pw44s.server.model.PaymentMethod;
 import br.edu.utfpr.pb.pw44s.server.model.Product;
 import br.edu.utfpr.pb.pw44s.server.model.User;
+import br.edu.utfpr.pb.pw44s.server.repository.AddressRepository;
 import br.edu.utfpr.pb.pw44s.server.repository.CategoryRepository;
 import br.edu.utfpr.pb.pw44s.server.repository.ProductRepository;
 import br.edu.utfpr.pb.pw44s.server.repository.UserRepository;
@@ -41,6 +44,9 @@ public class BackendFeaturesTest {
 
     @Autowired
     private ProductRepository productRepository;
+
+    @Autowired
+    private AddressRepository addressRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -197,12 +203,16 @@ public class BackendFeaturesTest {
         HttpHeaders headers = new HttpHeaders();
         headers.setBearerAuth(authToken);
 
+        Address address = addressRepository.save(addressFor(testUser.getId()));
+
         OrderItemDTO item = OrderItemDTO.builder()
                 .productId(testProduct.getId())
                 .quantity(2)
                 .build();
 
         OrderDTO orderDTO = OrderDTO.builder()
+                .addressId(address.getId())
+                .paymentMethod(PaymentMethod.PIX)
                 .items(Collections.singletonList(item))
                 .build();
 
@@ -214,8 +224,130 @@ public class BackendFeaturesTest {
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(response.getBody()).isNotNull();
         assertThat(response.getBody().getUserId()).isEqualTo(testUser.getId());
+        assertThat(response.getBody().getAddressId()).isEqualTo(address.getId());
+        assertThat(response.getBody().getPaymentMethod()).isEqualTo(PaymentMethod.PIX);
         assertThat(response.getBody().getItems()).hasSize(1);
         assertThat(response.getBody().getTotal()).isGreaterThan(BigDecimal.ZERO);
+    }
+
+    // 7.1 O preço enviado pelo cliente é ignorado; vale o preço do produto no banco. Frete soma ao total.
+    @Test
+    public void test7_1_postOrder_ignoresClientPrice_andAddsShipping() {
+        Address address = addressRepository.save(addressFor(testUser.getId()));
+
+        OrderItemDTO item = OrderItemDTO.builder()
+                .productId(testProduct.getId())
+                .price(new BigDecimal("0.01"))   // tentativa de pagar centavos
+                .quantity(2)
+                .build();
+
+        OrderDTO orderDTO = OrderDTO.builder()
+                .addressId(address.getId())
+                .paymentMethod(PaymentMethod.CREDIT_CARD)
+                .shipping(new BigDecimal("12.50"))
+                .items(Collections.singletonList(item))
+                .build();
+
+        ResponseEntity<OrderDTO> response = restTemplate.postForEntity(
+                "/orders", new HttpEntity<>(orderDTO, authHeaders()), OrderDTO.class);
+
+        BigDecimal subtotal = testProduct.getPrice().multiply(BigDecimal.valueOf(2));
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(response.getBody().getItems().get(0).getPrice()).isEqualByComparingTo(testProduct.getPrice());
+        assertThat(response.getBody().getSubtotal()).isEqualByComparingTo(subtotal);
+        assertThat(response.getBody().getTotal()).isEqualByComparingTo(subtotal.add(new BigDecimal("12.50")));
+    }
+
+    // 7.2 Endereço de outro usuário não pode ser usado
+    @Test
+    public void test7_2_postOrder_whenAddressBelongsToAnotherUser_receiveBadRequest() {
+        Address othersAddress = addressRepository.save(addressFor(testUser.getId() + 1000));
+
+        ResponseEntity<Object> response = restTemplate.postForEntity(
+                "/orders",
+                new HttpEntity<>(validOrder(othersAddress.getId()), authHeaders()),
+                Object.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    // 7.3 Endereço inexistente
+    @Test
+    public void test7_3_postOrder_whenAddressDoesNotExist_receiveBadRequest() {
+        ResponseEntity<Object> response = restTemplate.postForEntity(
+                "/orders",
+                new HttpEntity<>(validOrder(999999L), authHeaders()),
+                Object.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    // 7.4 Produto inexistente
+    @Test
+    public void test7_4_postOrder_whenProductDoesNotExist_receiveBadRequest() {
+        Address address = addressRepository.save(addressFor(testUser.getId()));
+        OrderDTO orderDTO = validOrder(address.getId());
+        orderDTO.setItems(Collections.singletonList(
+                OrderItemDTO.builder().productId(999999L).quantity(1).build()));
+
+        ResponseEntity<Object> response = restTemplate.postForEntity(
+                "/orders", new HttpEntity<>(orderDTO, authHeaders()), Object.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    // 7.5 Forma de pagamento e itens são obrigatórios
+    @Test
+    public void test7_5_postOrder_withoutPaymentMethodOrItems_receiveBadRequest() {
+        Address address = addressRepository.save(addressFor(testUser.getId()));
+
+        OrderDTO noPayment = validOrder(address.getId());
+        noPayment.setPaymentMethod(null);
+        assertThat(restTemplate.postForEntity("/orders",
+                new HttpEntity<>(noPayment, authHeaders()), Object.class).getStatusCode())
+                .isEqualTo(HttpStatus.BAD_REQUEST);
+
+        OrderDTO noItems = validOrder(address.getId());
+        noItems.setItems(Collections.emptyList());
+        assertThat(restTemplate.postForEntity("/orders",
+                new HttpEntity<>(noItems, authHeaders()), Object.class).getStatusCode())
+                .isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    // 7.6 Sem token não é possível finalizar compra
+    @Test
+    public void test7_6_postOrder_withoutToken_receiveUnauthorized() {
+        ResponseEntity<Object> response = restTemplate.postForEntity(
+                "/orders", validOrder(1L), Object.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    private HttpHeaders authHeaders() {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(authToken);
+        return headers;
+    }
+
+    private Address addressFor(Long userId) {
+        return Address.builder()
+                .userId(userId)
+                .street("Rua Teste")
+                .number("10")
+                .neighborhood("Centro")
+                .city("Pato Branco")
+                .state("PR")
+                .addressNumber("85501-000")
+                .build();
+    }
+
+    private OrderDTO validOrder(Long addressId) {
+        return OrderDTO.builder()
+                .addressId(addressId)
+                .paymentMethod(PaymentMethod.PIX)
+                .items(Collections.singletonList(
+                        OrderItemDTO.builder().productId(testProduct.getId()).quantity(1).build()))
+                .build();
     }
 
     // 8. Lista de Pedidos (do usuário autenticado)

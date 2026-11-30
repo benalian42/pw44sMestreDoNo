@@ -26,8 +26,8 @@ INSERT INTO addresses (id, user_id, street, number, complement, neighborhood, ci
 ALTER TABLE addresses ALTER COLUMN id RESTART WITH 100;
 
 -- 5. Tabela de Pedidos (orders)
-INSERT INTO orders (id, data, user_id) VALUES (1, '2026-09-22T14:30:00', 1);
-INSERT INTO orders (id, data, user_id) VALUES (2, '2026-09-22T16:00:00', 2);
+INSERT INTO orders (id, data, user_id, address_id, payment_method, shipping) VALUES (1, '2026-09-22T14:30:00', 1, 1, 'PIX', 15.00);
+INSERT INTO orders (id, data, user_id, address_id, payment_method, shipping) VALUES (2, '2026-09-22T16:00:00', 2, 2, 'CREDIT_CARD', 20.00);
 ALTER TABLE orders ALTER COLUMN id RESTART WITH 100;
 
 -- 6. Tabela de Itens do Pedido (itensDoPedido) - sem autoincrement, PK composta

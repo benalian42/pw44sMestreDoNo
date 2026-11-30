@@ -34,6 +34,17 @@ public class ExceptionHandlerAdvice {
         );
     }
 
+    @ExceptionHandler(InvalidOrderException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ApiError handleInvalidOrder(InvalidOrderException exception,
+                                       HttpServletRequest request) {
+        return new ApiError(HttpStatus.BAD_REQUEST.value(),
+                            "Validation error!",
+                            request.getServletPath(),
+                            exception.getErrors()
+        );
+    }
+
     @ExceptionHandler(DuplicateUserException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
     public ApiError handleDuplicateUser(DuplicateUserException exception,

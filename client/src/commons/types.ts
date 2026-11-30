@@ -71,3 +71,36 @@ export interface FormMessage {
   severity: 'success' | 'error';
   text: string;
 }
+
+export type PaymentMethod = 'CREDIT_CARD' | 'DEBIT_CARD' | 'PIX' | 'BOLETO';
+
+// o que o checkout envia
+export interface IOrderRequest {
+  addressId: number;
+  paymentMethod: PaymentMethod;
+  shipping?: number;
+  items: { productId: number; quantity: number }[];
+}
+
+// o que o servidor devolve
+export interface IOrder {
+  id: number;
+  data: string;
+  addressId: number;
+  paymentMethod: PaymentMethod;
+  shipping: number;
+  subtotal: number;
+  total: number;
+  items: { productId: number; productName: string; price: number; quantity: number }[];
+}
+
+export interface IAddress {
+  id?: number;
+  street: string;
+  number: string;
+  complement?: string;
+  neighborhood: string;
+  city: string;
+  state: string;
+  addressNumber: string;   // hoje o CEP
+}
