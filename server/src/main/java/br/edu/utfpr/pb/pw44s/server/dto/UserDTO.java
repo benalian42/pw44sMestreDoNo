@@ -23,6 +23,11 @@ public class UserDTO {
     private String username;
 
     @NotNull
+    @Size(max = 100)
+    @Pattern(regexp = "^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$", message = "E-mail inválido")
+    private String email;
+
+    @NotNull
     @Size(min = 6)
     @Pattern(regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).*$")
     private String password;

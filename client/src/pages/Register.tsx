@@ -1,97 +1,118 @@
 import { useState } from 'react';
-import type { ChangeEvent, FormEvent } from 'react';
+import { useForm, Controller } from 'react-hook-form';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button } from 'primereact/button';
 import { Message } from 'primereact/message';
-import FormField from '../components/FormField';
-import { getUsers, saveUsers } from '../utils/users';
-import type { FormMessage, StoredUser } from '@/commons/types';
+import FormField from '@/components/FormField';
+import AuthService from '@/services/auth-service';
+import type { FormMessage, IUserRegister } from '@/commons/types';
 import './Form.css';
 
-interface RegisterForm {
-  name: string;
-  email: string;
-  password: string;
+interface RegisterForm extends IUserRegister {
   confirmPassword: string;
 }
 
-type RegisterErrors = Partial<Record<keyof RegisterForm, string>>;
-
 const emptyForm: RegisterForm = {
-  name: '',
-  email: '',
+  displayName: '',
+  username: '',
   password: '',
   confirmPassword: '',
+  email: ''
 };
 
 function Register() {
-  const [formData, setFormData] = useState<RegisterForm>(emptyForm);
-  const [errors, setErrors] = useState<RegisterErrors>({});
+  const { control, handleSubmit, reset, formState: { isSubmitting } } =
+    useForm<RegisterForm>({ defaultValues: emptyForm });
   const [message, setMessage] = useState<FormMessage | null>(null);
+  const navigate = useNavigate();
 
-  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setFormData((prevData) => ({
-      ...prevData,
-      [name]: value,
-    }));
-  };
-
-  const validate = () => {
-    const newErrors: RegisterErrors = {};
-    if (!formData.name) {
-      newErrors.name = 'Nome é obrigatório';
-    }
-    if (!formData.email) {
-      newErrors.email = 'E-mail é obrigatório';
-    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = 'E-mail inválido';
-    }
-    if (!formData.password) {
-      newErrors.password = 'Senha é obrigatória';
-    } else if (formData.password.length < 6) {
-      newErrors.password = 'A senha deve ter pelo menos 6 caracteres';
-    }
-    if (!formData.confirmPassword) {
-      newErrors.confirmPassword = 'Confirmação de senha é obrigatória';
-    } else if (formData.password !== formData.confirmPassword) {
-      newErrors.confirmPassword = 'As senhas não coincidem';
-    }
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const onSubmit = async (data: RegisterForm) => {
     setMessage(null);
-    if (validate()) {
-      const users = getUsers();
-      const newUser: StoredUser = {
-        name: formData.name,
-        email: formData.email,
-        password: formData.password,
-      };
-      if (users.some(user => user.email === newUser.email)) {
-        setMessage({ severity: 'error', text: 'E-mail já cadastrado.' });
-        return;
-      }
-      users.push(newUser);
-      saveUsers(users);
-      setMessage({ severity: 'success', text: 'Cadastro realizado com sucesso!' });
-      setFormData(emptyForm);
+    const response = await AuthService.signup({
+      displayName: data.displayName,
+      username: data.username,
+      password: data.password,
+      email: data.email
+    });
+    if (response.success === true) {
+      setMessage({ severity: 'success', text: 'Cadastro realizado! Redirecionando para o login...' });
+      reset(emptyForm);
+      setTimeout(() => navigate('/login'), 3100);
+    } else {
+      setMessage({ severity: 'error', text: response.message ?? 'Erro ao cadastrar.' });
     }
   };
 
   return (
     <div className="form-container">
       <h2>Cadastro</h2>
-      <form onSubmit={handleSubmit}>
-        <FormField id="name" label="Nome:" type="text" value={formData.name} onChange={handleChange} error={errors.name} />
-        <FormField id="email" label="E-mail:" type="email" value={formData.email} onChange={handleChange} error={errors.email} />
-        <FormField id="password" label="Senha:" type="password" value={formData.password} onChange={handleChange} error={errors.password} />
-        <FormField id="confirmPassword" label="Confirmar Senha:" type="password" value={formData.confirmPassword} onChange={handleChange} error={errors.confirmPassword} />
-        <Button type="submit" label="Cadastrar" className="w-full" />
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <Controller name="displayName" control={control}
+          rules={{
+            required: 'Nome é obrigatório',
+            minLength: { value: 4, message: 'Mínimo de 4 caracteres' },
+            maxLength: { value: 50, message: 'Máximo de 50 caracteres' },
+          }}
+          render={({ field, fieldState }) => (
+            <FormField id="displayName" label="Nome:" type="text"
+              value={field.value} onChange={field.onChange}
+              error={fieldState.error?.message} />
+          )} />
+        <Controller name="username" control={control}
+          rules={{
+            required: 'Usuário é obrigatório',
+            minLength: { value: 4, message: 'Mínimo de 4 caracteres' },
+            maxLength: { value: 50, message: 'Máximo de 50 caracteres' },
+          }}
+          render={({ field, fieldState }) => (
+            <FormField id="username" label="Usuário:" type="text"
+              value={field.value} onChange={field.onChange}
+              error={fieldState.error?.message} />
+          )} />
+        <Controller name="email" control={control}
+          rules={{
+            required: 'E-mail é obrigatório',
+            minLength: { value: 4, message: 'Mínimo de 4 caracteres' },
+            maxLength: { value: 50, message: 'Máximo de 50 caracteres' },
+            pattern: {
+              value: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,
+              message: 'E-mail deve ter o formato seuemail@email',
+            },
+          }}
+          render={({ field, fieldState }) => (
+            <FormField id="email" label="E-mail:" type="text"
+              value={field.value} onChange={field.onChange}
+              error={fieldState.error?.message} />
+          )} />
+        <Controller name="password" control={control}
+          rules={{
+            required: 'Senha é obrigatória',
+            minLength: { value: 6, message: 'Mínimo de 6 caracteres' },
+            pattern: {
+              value: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).*$/,
+              message: 'A senha deve ter letra maiúscula, minúscula e número',
+            },
+          }}
+          render={({ field, fieldState }) => (
+            <FormField id="password" label="Senha:" type="password"
+              value={field.value} onChange={field.onChange}
+              error={fieldState.error?.message} />
+          )} />
+        <Controller name="confirmPassword" control={control}
+          rules={{
+            required: 'Confirmação de senha é obrigatória',
+            validate: (value, formValues) =>
+              value === formValues.password || 'As senhas não coincidem',
+          }}
+          render={({ field, fieldState }) => (
+            <FormField id="confirmPassword" label="Confirmar Senha:" type="password"
+              value={field.value} onChange={field.onChange}
+              error={fieldState.error?.message} />
+          )} />
+        <Button type="submit" label="Cadastrar" className="w-full" loading={isSubmitting} />
       </form>
       {message && <Message className="form-message" severity={message.severity} text={message.text} />}
+      <p>Já tem conta? <Link to="/login">Entrar</Link></p>
     </div>
   );
 }

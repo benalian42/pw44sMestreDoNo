@@ -1,6 +1,6 @@
 -- 1. Tabela de Usuários (users)
-INSERT INTO users (id, username, display_name, password) VALUES (1, 'joao.silva', 'João Silva', '$2a$10$exemploHashSenha123');
-INSERT INTO users (id, username, display_name, password) VALUES (2, 'maria.souza', 'Maria Souza', '$2a$10$exemploHashSenha456');
+INSERT INTO users (id, username, email, display_name, password) VALUES (1, 'joao.silva', 'joao.silva@email.com', 'João Silva', '$2a$10$exemploHashSenha123');
+INSERT INTO users (id, username, email, display_name, password) VALUES (2, 'maria.souza', 'maria.souza@email.com', 'Maria Souza', '$2a$10$exemploHashSenha456');
 -- Avança a sequência para evitar conflito de PK com IDs gerados automaticamente nos testes
 ALTER TABLE users ALTER COLUMN id RESTART WITH 100;
 

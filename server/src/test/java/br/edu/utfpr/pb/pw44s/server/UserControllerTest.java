@@ -84,11 +84,48 @@ public class UserControllerTest {
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
+    @Test
+    public void postUser_whenEmailIsInvalid_receiveBadRequest() {
+        User user = createValidUser();
+        user.setEmail("email-sem-arroba");
 
+        ResponseEntity<Object> response =
+                this.restTemplate.postForEntity(API_USER, user, Object.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    public void postUser_whenUsernameAlreadyExists_receiveConflict() {
+        this.restTemplate.postForEntity(API_USER, createValidUser(), Object.class);
+        User other = createValidUser();
+        other.setEmail("outro@email.com");
+
+        ResponseEntity<Object> response =
+                this.restTemplate.postForEntity(API_USER, other, Object.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat(userRepository.count()).isEqualTo(1);
+    }
+
+    @Test
+    public void postUser_whenEmailAlreadyExists_receiveConflict() {
+        this.restTemplate.postForEntity(API_USER, createValidUser(), Object.class);
+        User other = createValidUser();
+        other.setUsername("outro-User");
+        other.setEmail("TEST@email.com"); // maiúsculas: deve contar como o mesmo e-mail
+
+        ResponseEntity<Object> response =
+                this.restTemplate.postForEntity(API_USER, other, Object.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat(userRepository.count()).isEqualTo(1);
+    }
 
     private User createValidUser() {
         return User.builder()
                 .username("test-User")
+                .email("test@email.com")
                 .displayName("test-Display")
                 .password("P4ssword")
                 .build();

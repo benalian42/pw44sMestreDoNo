@@ -33,4 +33,15 @@ public class ExceptionHandlerAdvice {
                             validationErrors
         );
     }
+
+    @ExceptionHandler(DuplicateUserException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ApiError handleDuplicateUser(DuplicateUserException exception,
+                                        HttpServletRequest request) {
+        return new ApiError(HttpStatus.CONFLICT.value(),
+                            "Validation error!",
+                            request.getServletPath(),
+                            exception.getDuplicatedFields()
+        );
+    }
 }

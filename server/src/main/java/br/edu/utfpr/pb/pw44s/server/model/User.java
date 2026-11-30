@@ -26,8 +26,14 @@ public class User implements UserDetails {
 
     @NotNull
     @Size(min = 4, max = 50)
-    @Column(length = 50)
+    @Column(length = 50, unique = true)
     private String username;
+    
+    @NotNull
+    @Size(max = 100)
+    @Column(length = 100, unique = true)
+    @Pattern(regexp = "^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$", message = "E-mail inválido")
+    private String email;
 
     @NotNull
     @Size(min = 4, max = 50)

@@ -57,6 +57,7 @@ public class BackendFeaturesTest {
         if (testUser == null) {
             testUser = userRepository.save(User.builder()
                     .username("auth.user")
+                    .email("auth.user@email.com")
                     .displayName("Auth User")
                     .password(passwordEncoder.encode("P4ssword"))
                     .build());
@@ -138,6 +139,7 @@ public class BackendFeaturesTest {
     public void test4_postUser_receiveCreated() {
         UserDTO newUser = UserDTO.builder()
                 .username("new.client")
+                .email("new.client@email.com")
                 .displayName("New Client")
                 .password("P4ssword")
                 .build();

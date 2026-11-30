@@ -4,6 +4,7 @@ export interface IUserRegister {
     displayName: string;
     username: string;
     password: string;
+    email: string;
 }
 
 export interface IResponse {
