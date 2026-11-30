@@ -21,8 +21,8 @@ INSERT INTO produtos (id, name, description, price, image_url, category_id) VALU
 ALTER TABLE produtos ALTER COLUMN id RESTART WITH 100;
 
 -- 4. Tabela de Endereços (addresses)
-INSERT INTO addresses (id, user_id, street, number, complement, neighborhood, city, state, address_number) VALUES (1, 1, 'Rua das Flores', '123', 'Apto 42', 'Centro', 'São Paulo', 'SP', '01001-000');
-INSERT INTO addresses (id, user_id, street, number, complement, neighborhood, city, state, address_number) VALUES (2, 2, 'Avenida Brasil', '1500', 'Bloco B', 'Jardins', 'Rio de Janeiro', 'RJ', '20040-000');
+INSERT INTO addresses (id, user_id, street, number, complement, neighborhood, city, state, zip_code) VALUES (1, 1, 'Rua das Flores', '123', 'Apto 42', 'Centro', 'São Paulo', 'SP', '01001-000');
+INSERT INTO addresses (id, user_id, street, number, complement, neighborhood, city, state, zip_code) VALUES (2, 2, 'Avenida Brasil', '1500', 'Bloco B', 'Jardins', 'Rio de Janeiro', 'RJ', '20040-000');
 ALTER TABLE addresses ALTER COLUMN id RESTART WITH 100;
 
 -- 5. Tabela de Pedidos (orders)

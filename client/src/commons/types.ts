@@ -102,7 +102,7 @@ export interface IAddress {
   neighborhood: string;
   city: string;
   state: string;
-  addressNumber: string;   // hoje o CEP
+  zipCode: string;
 }
 
 export interface IApiError

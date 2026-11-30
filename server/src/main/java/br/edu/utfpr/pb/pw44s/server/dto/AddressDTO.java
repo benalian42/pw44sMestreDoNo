@@ -30,5 +30,5 @@ public class AddressDTO {
     @NotNull
     private String state;
 
-    private String addressNumber;
+    private String zipCode;
 }

@@ -36,5 +36,5 @@ public class Address {
 
     private String state;
 
-    private String addressNumber;
+    private String zipCode;
 }

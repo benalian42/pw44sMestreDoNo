@@ -183,7 +183,7 @@ public class BackendFeaturesTest {
                 .neighborhood("Centro")
                 .city("Pato Branco")
                 .state("PR")
-                .addressNumber("85501-000")
+                .zipCode("85501-000")
                 .build();
 
         HttpEntity<AddressDTO> request = new HttpEntity<>(addressDTO, headers);
@@ -337,7 +337,7 @@ public class BackendFeaturesTest {
                 .neighborhood("Centro")
                 .city("Pato Branco")
                 .state("PR")
-                .addressNumber("85501-000")
+                .zipCode("85501-000")
                 .build();
     }
 
