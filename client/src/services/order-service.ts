@@ -1,28 +1,52 @@
+import type { IApiError, IOrder, IOrderRequest, IResponse } from "@/commons/types";
 import { api } from "@/lib/axios";
-import type { IResponse } from "@/commons/types";
+
+const orderURL = "/orders";
 
 const save = async (order: IOrderRequest): Promise<IResponse> => {
   let response = {} as IResponse;
   try {
-    const data = await api.post(orderURL, order);
+    const data = await api.post<IOrder>(orderURL, order);
     response = {
-        status:200,
-        success:true,
-        message:"Pedido salvo",
-        data: data.data/* status, success, message, data */ 
+      status: data.status,
+      success: true,
+      message: "Pedido finalizado com sucesso!",
+      data: data.data,
     };
   } catch (err: any) {
     response = {
-        status:204,
-        success?:false,
-        message: data.message
-        /* status: err.response?.status, success, message, data: err.response?.data */ };
+      status: err.response?.status,
+      success: false,
+      message: "Falha ao finalizar o pedido",
+      data: err.response?.data as IApiError | undefined,
+    };
   }
   return response;
 };
 
-export interface IApiError
-{
-    message: string;
-    validationErrors?: Record<string,string>;
-}
+const findAll = async (): Promise<IResponse> => {
+  let response = {} as IResponse;
+  try {
+    const data = await api.get<IOrder[]>(orderURL);
+    response = { status: data.status, success: true, message: "Pedidos carregados", data: data.data };
+  } catch (err: any) {
+    response = { status: err.response?.status, success: false,
+      message: "Falha ao carregar pedidos", data: err.response?.data };
+  }
+  return response;
+};
+
+const findById = async (id: number): Promise<IResponse> => {
+  let response = {} as IResponse;
+  try {
+    const data = await api.get<IOrder>(`${orderURL}/${id}`);
+    response = { status: data.status, success: true, message: "Pedido carregado", data: data.data };
+  } catch (err: any) {
+    response = { status: err.response?.status, success: false,
+      message: "Falha ao carregar pedido", data: err.response?.data };
+  }
+  return response;
+};
+
+const OrderService = { save, findAll, findById };
+export default OrderService;

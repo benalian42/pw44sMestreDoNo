@@ -104,3 +104,9 @@ export interface IAddress {
   state: string;
   addressNumber: string;   // hoje o CEP
 }
+
+export interface IApiError
+{
+  message: string;
+  validationErrors?: Record<string,string>;
+}
