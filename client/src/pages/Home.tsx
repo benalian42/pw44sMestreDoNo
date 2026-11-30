@@ -1,81 +1,80 @@
 import { useState, useEffect } from 'react';
 import { Button } from 'primereact/button';
-import './Home.css'; 
+import { Paginator } from 'primereact/paginator';
+import type { PaginatorPageChangeEvent } from 'primereact/paginator';
+import './Home.css';
 import ProductCard from '../components/cardProduto';
-import type { Product, SetNotification } from '@/commons/types';
+import ProductService from '@/services/product-service';
+import CategoryService from '@/services/category-service';
+import type { ICategory, Product, SetNotification } from '@/commons/types';
 
-interface HomeProps {
-  setNotification: SetNotification;
-}
+const PAGE_SIZE = 4;
+
+interface HomeProps { setNotification: SetNotification; }
 
 function Home({ setNotification }: HomeProps) {
   const [allProducts, setAllProducts] = useState<Product[]>([]);
-  const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<ICategory[]>([]);
+  const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null); // null = todas
+  const [first, setFirst] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<Error | null>(null);
-  const [categories, setCategories] = useState<string[]>([]);
-  const [selectedCategory, setSelectedCategory] = useState('Todos');
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch('/produtos.json')
-      .then(response => {
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        return response.json() as Promise<Product[]>;
-      })
-      .then(data => {
-        setAllProducts(data);
-        setProducts(data);
-        setLoading(false);
-
-        const uniqueCategories = ['Todos', ...new Set(data.map(product => product.category))];
-        setCategories(uniqueCategories);
-      })
-      .catch((error: Error) => {
-        setError(error);
-        setLoading(false);
-      });
+    const load = async () => {
+      const [products, cats] = await Promise.all([
+        ProductService.findAll(),
+        CategoryService.findAll(),
+      ]);
+      if (products.success === true && cats.success === true) {
+        setAllProducts(products.data as Product[]);
+        setCategories(cats.data as ICategory[]);
+      } else {
+        setError('Não foi possível carregar os produtos. O servidor está no ar?');
+      }
+      setLoading(false);
+    };
+    load();
   }, []);
 
-  useEffect(() => {
-    if (selectedCategory === 'Todos') {
-      setProducts(allProducts);
-    } else {
-      setProducts(allProducts.filter(product => product.category === selectedCategory));
-    }
-  }, [selectedCategory, allProducts]);
+  const selectCategory = (id: number | null) => {
+    setSelectedCategoryId(id);
+    setFirst(0); // volta para a primeira página ao trocar o filtro
+  };
 
-  if (loading) {
-    return <div className="home-container">Carregando produtos...</div>;
-  }
+  const filtered = selectedCategoryId === null
+    ? allProducts
+    : allProducts.filter(p => p.category.id === selectedCategoryId);
+  const pageProducts = filtered.slice(first, first + PAGE_SIZE);
 
-  if (error) {
-    return <div className="home-container">Erro ao carregar produtos: {error.message}</div>;
-  }
+  if (loading) return <div className="home-container">Carregando produtos...</div>;
+  if (error) return <div className="home-container">{error}</div>;
 
   return (
     <div className="container home-container">
       <h1 className="home-title">Nossos Produtos de Macramê</h1>
 
       <div className="category-menu">
-        {categories.map(category => (
-          <Button
-            key={category}
-            label={category}
-            className={`category-button ${selectedCategory === category ? 'active' : ''}`}
-            onClick={() => setSelectedCategory(category)}
-          />
+        <Button label="Todos"
+          className={`category-button ${selectedCategoryId === null ? 'active' : ''}`}
+          onClick={() => selectCategory(null)} />
+        {categories.map(c => (
+          <Button key={c.id} label={c.name}
+            className={`category-button ${selectedCategoryId === c.id ? 'active' : ''}`}
+            onClick={() => selectCategory(c.id ?? null)} />
         ))}
       </div>
 
       <div className="grid">
-        {products.map(product => (
+        {pageProducts.map(product => (
           <div key={product.id} className="col-12 sm:col-6 md:col-4 lg:col-3 mb-3">
             <ProductCard product={product} setNotification={setNotification} />
           </div>
         ))}
       </div>
+
+      <Paginator first={first} rows={PAGE_SIZE} totalRecords={filtered.length}
+        onPageChange={(e: PaginatorPageChangeEvent) => setFirst(e.first)} />
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { InputText } from 'primereact/inputtext';
 import { Button } from 'primereact/button';
 import cart from '../utils/cart';
 import type { Product, SetNotification } from '@/commons/types';
+import ProductService from '@/services/product-service';
 import './ProductPage.css';
 
 interface ProductPageProps {
@@ -20,29 +21,21 @@ function ProductPage({ setNotification }: ProductPageProps) {
   const [cep, setCep] = useState('');
   const [frete, setfrete] = useState<number | null>(null);
 
-  useEffect(() => {
-    fetch('/produtos.json')
-      .then(response => {
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        return response.json() as Promise<Product[]>;
-      })
-      .then(data => {
-        const foundProduct = data.find(p => p.id === parseInt(id ?? ''));
-        if (foundProduct) {
-          setProduct(foundProduct);
-          setMainImage(foundProduct.imageUrl); // Set initial main image
-        } else {
-          setError(new Error('Produto não encontrado.'));
-        }
-        setLoading(false);
-      })
-      .catch((error: Error) => {
-        setError(error);
-        setLoading(false);
-      });
-  }, [id]);
+useEffect(() => {
+  const load = async () => {
+    const response = await ProductService.findById(Number(id));
+    // o servidor responde 204 sem corpo quando o id não existe
+    if (response.success === true && typeof response.data === 'object') {
+      const found = response.data as Product;
+      setProduct(found);
+      setMainImage(found.imageUrl);
+    } else {
+      setError(new Error('Produto não encontrado.'));
+    }
+    setLoading(false);
+  };
+  load();
+}, [id]);
 
   const handleAddToCart = (event: MouseEvent<HTMLButtonElement>) => {
     if (!product) return;

@@ -5,14 +5,19 @@ INSERT INTO users (id, username, email, display_name, password) VALUES (2, 'mari
 ALTER TABLE users ALTER COLUMN id RESTART WITH 100;
 
 -- 2. Tabela de Categorias (categories)
-INSERT INTO categories (id, name) VALUES (1, 'Painéis');
-INSERT INTO categories (id, name) VALUES (2, 'Suportes');
+INSERT INTO categories (id, name) VALUES (1, 'Decoração de Parede');
+INSERT INTO categories (id, name) VALUES (2, 'Suportes de Plantas');
+INSERT INTO categories (id, name) VALUES (3, 'Acessórios');
+INSERT INTO categories (id, name) VALUES (4, 'Utilidades Domésticas');
 ALTER TABLE categories ALTER COLUMN id RESTART WITH 100;
 
 -- 3. Tabela de Produtos (produtos)
-INSERT INTO produtos (id, name, description, price, image_url, category_id) VALUES (1, 'Painel de Macramê Boho Grande', 'Painel decorativo feito à mão com cordão de algodão cru, estilo boho.', 250.00, 'https://exemplo.com/img/painel-boho.png', 1);
-INSERT INTO produtos (id, name, description, price, image_url, category_id) VALUES (2, 'Suporte para Planta Suspensa', 'Suporte em macramê para vasos de plantas, ideal para decoração interna.', 45.00, 'https://exemplo.com/img/suporte-planta.png', 2);
-INSERT INTO produtos (id, name, description, price, image_url, category_id) VALUES (3, 'Flâmula de Macramê Geométrica', 'Flâmula decorativa de parede com detalhes geométricos e franjas.', 120.00, 'https://exemplo.com/img/flamula.png', 1);
+-- As imagens ficam em src/main/resources/static/images/products e são servidas pelo Spring em /images/products/<arquivo>
+INSERT INTO produtos (id, name, description, price, image_url, category_id) VALUES (1, 'Painel de Macramê ''Sonho Boho''', 'Painel de parede em macramê feito à mão, perfeito para adicionar um toque boêmio à decoração da sua casa. Feito com cordão de algodão natural.', 75.00, 'http://localhost:8081/images/products/painel1.jpg', 1);
+INSERT INTO produtos (id, name, description, price, image_url, category_id) VALUES (2, 'Suporte de Plantas em Macramê ''Abraço Verde''', 'Elegante suporte de plantas em macramê, ideal para exibir suas plantas favoritas. Adequado para vários tamanhos de vasos.', 45.00, 'http://localhost:8081/images/products/suporte-plantas.jpg', 2);
+INSERT INTO produtos (id, name, description, price, image_url, category_id) VALUES (3, 'Chaveiro de Macramê ''Nó Oceano''', 'Chaveiro de macramê estiloso, um acessório perfeito para suas chaves ou bolsa. Disponível em várias cores.', 15.00, 'http://localhost:8081/images/products/chaveiro.jpg', 3);
+INSERT INTO produtos (id, name, description, price, image_url, category_id) VALUES (4, 'Descanso de Copos em Macramê (Conjunto de 4) ''Charme Rústico''', 'Conjunto de quatro descansos de copos em macramê feitos à mão, protegendo suas superfícies com elegância rústica.', 30.00, 'http://localhost:8081/images/products/descanso.jpg', 4);
+INSERT INTO produtos (id, name, description, price, image_url, category_id) VALUES (5, 'Prateleira de Macramê ''Oásis Flutuante''', 'Bela prateleira flutuante em macramê, combinando funcionalidade com design artístico. Perfeita para pequenos itens decorativos.', 90.00, 'http://localhost:8081/images/products/prateleira.jpg', 1);
 ALTER TABLE produtos ALTER COLUMN id RESTART WITH 100;
 
 -- 4. Tabela de Endereços (addresses)
@@ -26,6 +31,6 @@ INSERT INTO orders (id, data, user_id) VALUES (2, '2026-09-22T16:00:00', 2);
 ALTER TABLE orders ALTER COLUMN id RESTART WITH 100;
 
 -- 6. Tabela de Itens do Pedido (itensDoPedido) - sem autoincrement, PK composta
-INSERT INTO itensDoPedido (order_id, product_id, price, quantity) VALUES (1, 1, 250.00, 1);
+INSERT INTO itensDoPedido (order_id, product_id, price, quantity) VALUES (1, 1, 75.00, 1);
 INSERT INTO itensDoPedido (order_id, product_id, price, quantity) VALUES (1, 2, 45.00, 2);
-INSERT INTO itensDoPedido (order_id, product_id, price, quantity) VALUES (2, 3, 120.00, 1);
+INSERT INTO itensDoPedido (order_id, product_id, price, quantity) VALUES (2, 3, 15.00, 1);

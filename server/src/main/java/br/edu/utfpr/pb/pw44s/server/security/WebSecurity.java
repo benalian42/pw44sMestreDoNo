@@ -70,6 +70,8 @@ public class WebSecurity {
 
                 .requestMatchers("/products/**").permitAll()
                 .requestMatchers("/categories/**").permitAll()
+                //imagens dos produtos (arquivos estáticos em /static/images) precisam ser públicas
+                .requestMatchers("/images/**").permitAll()
                 //as demais rotas da aplicação só podem ser acessadas se o usuário estiver autenticado
                 .anyRequest().authenticated()
         );

@@ -41,6 +41,9 @@ function App() {
             <Route path="/carrinho" element={<CartPage />} />
             <Route path="/login" element={<Login />} />
             <Route path="/cadastro" element={<Register />} />
+            <Route path="/produtos/:id" element={
+              <ProductPage setNotification=
+              {setNotification} />} />
 
             {/* protegidas */}
               <Route element={<RequireAuth />}>
