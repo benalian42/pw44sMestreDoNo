@@ -74,11 +74,10 @@ export interface FormMessage {
 
 export type PaymentMethod = 'CREDIT_CARD' | 'DEBIT_CARD' | 'PIX' | 'BOLETO';
 
-// o que o checkout envia
+// o que o checkout envia (preço e frete NÃO são enviados: o servidor calcula)
 export interface IOrderRequest {
   addressId: number;
   paymentMethod: PaymentMethod;
-  shipping?: number;
   items: { productId: number; quantity: number }[];
 }
 

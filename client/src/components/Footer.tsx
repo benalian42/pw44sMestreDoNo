@@ -1,4 +1,4 @@
-import './footer.css'; // Import the CSS file
+import './Footer.css'; // Import the CSS file
 
 function Footer() {
   return (

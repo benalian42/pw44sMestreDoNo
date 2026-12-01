@@ -8,10 +8,11 @@ interface FormFieldProps {
   type: 'text' | 'email' | 'password';
   value: string;
   onChange: (e: ChangeEvent<HTMLInputElement>) => void;
+  onBlur?: () => void;
   error?: string;
 }
 
-function FormField({ id, label, type, value, onChange, error }: FormFieldProps) {
+function FormField({ id, label, type, value, onChange, onBlur, error }: FormFieldProps) {
   return (
     <div className="form-group">
       <label htmlFor={id}>{label}</label>
@@ -33,6 +34,7 @@ function FormField({ id, label, type, value, onChange, error }: FormFieldProps) 
           name={id}
           value={value}
           onChange={onChange}
+          onBlur={onBlur}
           invalid={Boolean(error)}
           className="w-full"
         />

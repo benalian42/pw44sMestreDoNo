@@ -1,7 +1,7 @@
 import { Fragment, useState, useEffect } from 'react';
 import { Routes, Route } from 'react-router-dom';
-import Header from './components/header';
-import Footer from './components/footer';
+import Header from './components/Header';
+import Footer from './components/Footer';
 import Home from './pages/Home';
 import ProductPage from './pages/ProductPage';
 import CartPage from './pages/CartPage';
@@ -11,6 +11,9 @@ import Register from './pages/Register'; // Import actual Register component
 import cart from '@/utils/cart'; // Import the cart object
 import { RequireAuth } from '@/components/require-auth';
 import type { NotificationState } from '@/commons/types.ts';
+import Checkout from './pages/Checkout';
+import Orders from './pages/Orders';
+import Addresses from './pages/Addresses';
 
 
 function App() {
@@ -47,8 +50,10 @@ function App() {
 
             {/* protegidas */}
               <Route element={<RequireAuth />}>
-              <Route path="/teste-auth" element={<h1>Área protegida</h1>} />
-            </Route>
+              <Route path="/checkout" element={<Checkout />} />
+              <Route path="/pedidos" element={<Orders />} />
+              <Route path="/enderecos" element={<Addresses />} />
+              </Route>
           </Routes>
         </main>
         <Footer />

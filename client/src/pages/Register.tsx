@@ -5,7 +5,7 @@ import { Button } from 'primereact/button';
 import { Message } from 'primereact/message';
 import FormField from '@/components/FormField';
 import AuthService from '@/services/auth-service';
-import type { FormMessage, IUserRegister } from '@/commons/types';
+import type { FormMessage, IApiError, IUserRegister } from '@/commons/types';
 import './Form.css';
 
 interface RegisterForm extends IUserRegister {
@@ -39,7 +39,13 @@ function Register() {
       reset(emptyForm);
       setTimeout(() => navigate('/login'), 3100);
     } else {
-      setMessage({ severity: 'error', text: response.message ?? 'Erro ao cadastrar.' });
+      // o servidor devolve validationErrors (ex.: usuário ou e-mail já cadastrado)
+      const apiError = response.data as IApiError | undefined;
+      const details = apiError?.validationErrors
+        ? Object.values(apiError.validationErrors).join(' | ')
+        : '';
+      const text = response.message ?? 'Erro ao cadastrar.';
+      setMessage({ severity: 'error', text: details ? `${text}: ${details}` : text });
     }
   };
 

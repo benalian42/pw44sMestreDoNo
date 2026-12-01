@@ -1,4 +1,4 @@
-import { createContext, useState } from "react";
+import { createContext, useLayoutEffect, useState } from "react";
 import type { ReactNode } from "react";
 import type { AuthenticatedUser, AuthenticationResponse } from "@/commons/types";
 import { api } from "@/lib/axios";
@@ -43,6 +43,26 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         delete api.defaults.headers.common["Authorization"];
         setAuthenticatedUser(undefined);
     };
+
+    // Sessão expirada ou inválida (token antigo, usuário que não existe mais, servidor reiniciado):
+    // qualquer 401 fora do login/cadastro encerra a sessão local, e o RequireAuth leva ao login.
+    // useLayoutEffect (e não useEffect): os efeitos dos componentes filhos, que já fazem requisições
+    // ao montar (ex.: Checkout), rodam antes dos efeitos do pai; o axios só aplica o interceptor
+    // às requisições feitas depois do registro, então ele precisa estar pronto antes disso.
+    useLayoutEffect(() => {
+        const interceptorId = api.interceptors.response.use(
+            (response) => response,
+            (error) => {
+                const url: string = error.config?.url ?? "";
+                const isAuthRoute = url.startsWith("/login") || url.startsWith("/users");
+                if (error.response?.status === 401 && !isAuthRoute) {
+                    handleLogout();
+                }
+                return Promise.reject(error);
+            }
+        );
+        return () => api.interceptors.response.eject(interceptorId);
+    }, []);
 
     return (
         <AuthContext.Provider value={{ authenticated: Boolean(authenticatedUser), authenticatedUser, handleLogin, handleLogout }} >

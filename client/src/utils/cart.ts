@@ -21,12 +21,16 @@ const cart = {
     this._notifyListeners();
   },
 
+  // Os itens são imutáveis: cada alteração cria um objeto novo. O DataTable do PrimeReact
+  // memoriza as células pela referência da linha, então alterar o objeto "por dentro" não redesenha a tela.
   add(item: Product) {
     const existingItem = this.items.find(i => i.id === item.id);
     if (existingItem) {
-      existingItem.quantity++;
+      this.items = this.items.map(i =>
+        i.id === item.id ? { ...i, quantity: i.quantity + 1 } : i
+      );
     } else {
-      this.items.push({ ...item, quantity: 1 });
+      this.items = [...this.items, { ...item, quantity: 1 }];
     }
     this._save();
   },
@@ -37,13 +41,9 @@ const cart = {
   },
 
   decreaseQuantity(itemId: number) {
-    const existingItem = this.items.find(i => i.id === itemId);
-    if (existingItem) {
-      existingItem.quantity--;
-      if (existingItem.quantity <= 0) {
-        this.items = this.items.filter(item => item.id !== itemId);
-      }
-    }
+    this.items = this.items
+      .map(i => i.id === itemId ? { ...i, quantity: i.quantity - 1 } : i)
+      .filter(i => i.quantity > 0);
     this._save();
   },
 

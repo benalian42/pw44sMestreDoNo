@@ -1,31 +1,55 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Menubar } from 'primereact/menubar';
 import { InputText } from 'primereact/inputtext';
 import { Button } from 'primereact/button';
 import { Badge } from 'primereact/badge';
 import type { MenuItem } from 'primereact/menuitem';
+import { useAuth } from '@/context/hooks/use-auth';
 import logo from '../assets/img/logo.png';
-import './header.css'; // Import the CSS file
+import './Header.css'; // Import the CSS file
 
 interface HeaderProps {
   cartItemCount: number;
 }
 
-const links: { label: string; to: string }[] = [
+type NavLinkItem = { label: string; to: string };
+
+const publicLinks: NavLinkItem[] = [
   { label: 'Início', to: '/' },
-  { label: 'Produtos', to: '/produtos' },
+];
+
+// links exibidos só para visitantes
+const guestLinks: NavLinkItem[] = [
   { label: 'Login', to: '/login' },
   { label: 'Cadastro', to: '/cadastro' },
 ];
 
-const items: MenuItem[] = links.map(({ label, to }) => ({
-  label,
-  template: () => (
-    <Link to={to} className="nav-link">{label}</Link>
-  ),
-}));
+// links exibidos só para usuários autenticados
+const userLinks: NavLinkItem[] = [
+  { label: 'Meus pedidos', to: '/pedidos' },
+  { label: 'Endereços', to: '/enderecos' },
+];
 
 function Header({ cartItemCount }: HeaderProps) {
+  const { authenticated, authenticatedUser, handleLogout } = useAuth();
+  const navigate = useNavigate();
+
+  const links = authenticated
+    ? [...publicLinks, ...userLinks]
+    : [...publicLinks, ...guestLinks];
+
+  const items: MenuItem[] = links.map(({ label, to }) => ({
+    label,
+    template: () => (
+      <Link to={to} className="nav-link">{label}</Link>
+    ),
+  }));
+
+  const logout = () => {
+    handleLogout();
+    navigate('/');
+  };
+
   const start = (
     <Link to="/" className="logo">
       <span>Mestre do</span>
@@ -43,6 +67,12 @@ function Header({ cartItemCount }: HeaderProps) {
         <i className="pi pi-shopping-cart"></i>
         {cartItemCount > 0 && <Badge value={cartItemCount} severity="danger" className="ml-1" />}
       </Link>
+      {authenticated && (
+        <div className="flex align-items-center gap-2">
+          <span>Olá, {authenticatedUser?.displayName}</span>
+          <Button icon="pi pi-sign-out" label="Sair" text size="small" onClick={logout} />
+        </div>
+      )}
     </div>
   );
 

@@ -3,7 +3,7 @@ import { Button } from 'primereact/button';
 import { Paginator } from 'primereact/paginator';
 import type { PaginatorPageChangeEvent } from 'primereact/paginator';
 import './Home.css';
-import ProductCard from '../components/cardProduto';
+import ProductCard from '../components/ProductCard';
 import ProductService from '@/services/product-service';
 import CategoryService from '@/services/category-service';
 import type { ICategory, Product, SetNotification } from '@/commons/types';

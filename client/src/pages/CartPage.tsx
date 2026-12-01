@@ -25,11 +25,9 @@ function CartPage() {
   const increaseQuantity = (item: CartItem) => cart.add(item);
   const decreaseQuantity = (id: number) => cart.decreaseQuantity(id);
   const clearCart = () => cart.clear();
-  const handleCheckout = () => navigate('/login');
+  const handleCheckout = () => navigate('/checkout');
 
   const subtotal = cartItems.reduce((total, item) => total + item.price * item.quantity, 0);
-  const shipping = 20.00; // Example fixed shipping
-  const total = subtotal + shipping;
 
   const productBody = (item: CartItem) => (
     <div className="flex align-items-center">
@@ -76,15 +74,12 @@ function CartPage() {
                   <span>Subtotal:</span>
                   <span>R$ {subtotal.toFixed(2)}</span>
                 </li>
-                <li>
-                  <span>Frete:</span>
-                  <span>R$ {shipping.toFixed(2)}</span>
-                </li>
                 <li className="total">
                   <strong>Total:</strong>
-                  <strong>R$ {total.toFixed(2)}</strong>
+                  <strong>R$ {subtotal.toFixed(2)}</strong>
                 </li>
               </ul>
+              <small className="block mt-2">O frete é calculado na finalização da compra, de acordo com o endereço.</small>
               <div className="flex flex-column gap-2 mt-4">
                 <Button label="Finalizar Compra" onClick={handleCheckout} className="checkout-button" />
                 <Button label="Continuar Comprando" onClick={() => navigate('/')} className="continue-shopping-button" />
