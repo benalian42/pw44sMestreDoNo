@@ -61,12 +61,6 @@ export interface NotificationState {
 
 export type SetNotification = Dispatch<SetStateAction<NotificationState>>;
 
-export interface StoredUser {
-  name: string;
-  email: string;
-  password: string;
-}
-
 export interface FormMessage {
   severity: 'success' | 'error';
   text: string;

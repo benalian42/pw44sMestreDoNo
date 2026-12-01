@@ -1,7 +1,3 @@
-# Projeto de pw44s-2026 || Aluno: Newton Filipe Nied  
+# Servidor
 
-server - servidor
-
-client - cliente
-
-Ementa do projeto: https://github.com/viniciuspegorini/pw44s-2026-2
+API REST do projeto. Como rodar: veja o [README da raiz](../README.md).
