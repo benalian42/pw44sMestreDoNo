@@ -231,11 +231,9 @@ function Checkout()
                         {shippingFailed && (
                             <small className="block mt-2 p-error">Não foi possível calcular o frete. Tente escolher o endereço novamente.</small>
                         )}
-                        {shipping !== null && (
+                        {shipping !== null && shipping.estimated && (
                             <small className="block mt-2">
-                                {shipping.estimated
-                                    ? 'Valor estimado (não foi possível localizar o CEP na API).'
-                                    : `Distância aproximada: ${shipping.distanceKm} km.`}
+                                Valor estimado (não foi possível localizar o CEP na API).
                             </small>
                         )}
                         <div className="flex flex-column gap-2 mt-4">

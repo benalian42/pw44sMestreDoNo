@@ -11,6 +11,7 @@ import br.edu.utfpr.pb.pw44s.server.repository.CategoryRepository;
 import br.edu.utfpr.pb.pw44s.server.repository.ProductRepository;
 import br.edu.utfpr.pb.pw44s.server.repository.UserRepository;
 import br.edu.utfpr.pb.pw44s.server.security.dto.AuthenticationResponse;
+import br.edu.utfpr.pb.pw44s.server.service.IShippingService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,12 +22,15 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
@@ -51,6 +55,12 @@ public class BackendFeaturesTest {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    // O cálculo real consulta a BrasilAPI; nos testes o frete do servidor é fixo e conhecido.
+    @MockitoBean
+    private IShippingService shippingService;
+
+    private static final BigDecimal SERVER_SHIPPING = new BigDecimal("17.50");
+
     private String authToken;
     private User testUser;
     private Category testCategory;
@@ -58,6 +68,9 @@ public class BackendFeaturesTest {
 
     @BeforeEach
     public void setup() {
+        when(shippingService.quote(any())).thenReturn(
+                ShippingQuoteDTO.builder().value(SERVER_SHIPPING).distanceKm(339).estimated(false).build());
+
         // Criar ou garantir usuário de teste
         testUser = userRepository.findUserByUsername("auth.user");
         if (testUser == null) {
@@ -230,9 +243,9 @@ public class BackendFeaturesTest {
         assertThat(response.getBody().getTotal()).isGreaterThan(BigDecimal.ZERO);
     }
 
-    // 7.1 O preço enviado pelo cliente é ignorado; vale o preço do produto no banco. Frete soma ao total.
+    // 7.1 O preço e o frete enviados pelo cliente são ignorados; valem o preço do banco e o frete do servidor.
     @Test
-    public void test7_1_postOrder_ignoresClientPrice_andAddsShipping() {
+    public void test7_1_postOrder_ignoresClientPriceAndShipping() {
         Address address = addressRepository.save(addressFor(testUser.getId()));
 
         OrderItemDTO item = OrderItemDTO.builder()
@@ -255,7 +268,84 @@ public class BackendFeaturesTest {
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(response.getBody().getItems().get(0).getPrice()).isEqualByComparingTo(testProduct.getPrice());
         assertThat(response.getBody().getSubtotal()).isEqualByComparingTo(subtotal);
-        assertThat(response.getBody().getTotal()).isEqualByComparingTo(subtotal.add(new BigDecimal("12.50")));
+        assertThat(response.getBody().getShipping()).isEqualByComparingTo(SERVER_SHIPPING);
+        assertThat(response.getBody().getTotal()).isEqualByComparingTo(subtotal.add(SERVER_SHIPPING));
+    }
+
+    // 7.7 Frete zero ou negativo enviado pelo cliente também é ignorado (não dá para "zerar" o frete)
+    @Test
+    public void test7_7_postOrder_whenClientSendsZeroOrNegativeShipping_serverStillCharges() {
+        Address address = addressRepository.save(addressFor(testUser.getId()));
+
+        for (String clientShipping : new String[]{"0.00", "-5.00"}) {
+            OrderDTO orderDTO = validOrder(address.getId());
+            orderDTO.setShipping(new BigDecimal(clientShipping));
+
+            ResponseEntity<OrderDTO> response = restTemplate.postForEntity(
+                    "/orders", new HttpEntity<>(orderDTO, authHeaders()), OrderDTO.class);
+
+            assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+            assertThat(response.getBody().getShipping()).isEqualByComparingTo(SERVER_SHIPPING);
+        }
+    }
+
+    // 6.1 CEP inválido é rejeitado no cadastro de endereço
+    @Test
+    public void test6_1_postAddress_withInvalidZipCode_receiveBadRequest() {
+        for (String zipCode : new String[]{"123", "abcde-fgh", "85501-0000", null}) {
+            AddressDTO addressDTO = AddressDTO.builder()
+                    .street("Rua das Palmeiras")
+                    .number("100")
+                    .neighborhood("Centro")
+                    .city("Pato Branco")
+                    .state("PR")
+                    .zipCode(zipCode)
+                    .build();
+
+            ResponseEntity<ApiErrorBody> response = restTemplate.postForEntity(
+                    "/addresses", new HttpEntity<>(addressDTO, authHeaders()), ApiErrorBody.class);
+
+            assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+            assertThat(response.getBody().getValidationErrors()).containsKey("zipCode");
+        }
+    }
+
+    // 9. Cotação de frete: só para endereços do próprio usuário
+    @Test
+    public void test9_getShippingQuote_ownAddress_receiveOk() {
+        Address address = addressRepository.save(addressFor(testUser.getId()));
+
+        ResponseEntity<ShippingQuoteDTO> response = restTemplate.exchange(
+                "/shipping/quote?addressId=" + address.getId(),
+                HttpMethod.GET, new HttpEntity<>(authHeaders()), ShippingQuoteDTO.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody().getValue()).isEqualByComparingTo(SERVER_SHIPPING);
+        assertThat(response.getBody().isEstimated()).isFalse();
+    }
+
+    @Test
+    public void test9_1_getShippingQuote_addressOfAnotherUser_receiveBadRequest() {
+        Address othersAddress = addressRepository.save(addressFor(testUser.getId() + 1000));
+
+        ResponseEntity<Object> response = restTemplate.exchange(
+                "/shipping/quote?addressId=" + othersAddress.getId(),
+                HttpMethod.GET, new HttpEntity<>(authHeaders()), Object.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    public void test9_2_getShippingQuote_withoutToken_receiveUnauthorized() {
+        ResponseEntity<Object> response = restTemplate.getForEntity("/shipping/quote?addressId=1", Object.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    // formato mínimo de ApiError para ler validationErrors nos testes
+    @lombok.Data
+    private static class ApiErrorBody {
+        private java.util.Map<String, String> validationErrors;
     }
 
     // 7.2 Endereço de outro usuário não pode ser usado

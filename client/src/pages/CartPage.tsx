@@ -4,6 +4,7 @@ import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Card } from 'primereact/card';
 import { Button } from 'primereact/button';
+import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
 import cart from '../utils/cart';
 import type { CartItem } from '@/commons/types';
 import './CartPage.css';
@@ -21,10 +22,38 @@ function CartPage() {
     return () => unsubscribe();
   }, []);
 
-  const removeItem = (id: number) => cart.remove(id);
+  // Toda remoção pede confirmação: não há como desfazer. O foco inicial fica em "Cancelar".
+  const removeItem = (item: CartItem) =>
+    confirmDialog({
+      header: 'Remover item',
+      message: `Deseja remover "${item.name}" do carrinho?`,
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Remover',
+      rejectLabel: 'Cancelar',
+      acceptClassName: 'p-button-danger',
+      defaultFocus: 'reject',
+      accept: () => cart.remove(item.id),
+    });
   const increaseQuantity = (item: CartItem) => cart.add(item);
-  const decreaseQuantity = (id: number) => cart.decreaseQuantity(id);
-  const clearCart = () => cart.clear();
+  // com 1 unidade, diminuir equivale a remover o item, então também confirma
+  const decreaseQuantity = (item: CartItem) => {
+    if (item.quantity > 1) {
+      cart.decreaseQuantity(item.id);
+    } else {
+      removeItem(item);
+    }
+  };
+  const clearCart = () =>
+    confirmDialog({
+      header: 'Limpar carrinho',
+      message: 'Deseja remover todos os itens do carrinho?',
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Limpar',
+      rejectLabel: 'Cancelar',
+      acceptClassName: 'p-button-danger',
+      defaultFocus: 'reject',
+      accept: () => cart.clear(),
+    });
   const handleCheckout = () => navigate('/checkout');
 
   const subtotal = cartItems.reduce((total, item) => total + item.price * item.quantity, 0);
@@ -38,18 +67,19 @@ function CartPage() {
 
   const quantityBody = (item: CartItem) => (
     <div className="flex justify-content-center align-items-center">
-      <Button icon="pi pi-minus-circle" text rounded size="small" aria-label="Diminuir quantidade" onClick={() => decreaseQuantity(item.id)} />
+      <Button icon="pi pi-minus-circle" text rounded size="small" aria-label="Diminuir quantidade" onClick={() => decreaseQuantity(item)} />
       <span className="mx-2">{item.quantity}</span>
       <Button icon="pi pi-plus-circle" text rounded size="small" aria-label="Aumentar quantidade" onClick={() => increaseQuantity(item)} />
     </div>
   );
 
   const removeBody = (item: CartItem) => (
-    <Button icon="pi pi-trash" size="small" severity="danger" aria-label="Remover item" onClick={() => removeItem(item.id)} />
+    <Button icon="pi pi-trash" size="small" severity="danger" aria-label="Remover item" onClick={() => removeItem(item)} />
   );
 
   return (
     <div className="container my-5 cart-container">
+      <ConfirmDialog />
       <h1 className="text-center mb-4 cart-title">Seu Carrinho de Compras</h1>
 
       {cartItems.length === 0 ? (

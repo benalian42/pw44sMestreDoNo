@@ -40,6 +40,14 @@ function Home({ setNotification }: HomeProps) {
   const selectCategory = (id: number | null) => {
     setSelectedCategoryId(id);
     setFirst(0); // volta para a primeira página ao trocar o filtro
+    window.scrollTo(0, 0);
+  };
+
+  // A altura da lista muda de uma página para outra. Voltar ao topo a cada troca evita que o
+  // navegador ajuste a rolagem sozinho (scroll anchoring) e deixa o movimento sempre igual.
+  const changePage = (e: PaginatorPageChangeEvent) => {
+    setFirst(e.first);
+    window.scrollTo(0, 0);
   };
 
   const filtered = selectedCategoryId === null
@@ -74,7 +82,7 @@ function Home({ setNotification }: HomeProps) {
       </div>
 
       <Paginator first={first} rows={PAGE_SIZE} totalRecords={filtered.length}
-        onPageChange={(e: PaginatorPageChangeEvent) => setFirst(e.first)} />
+        onPageChange={changePage} />
     </div>
   );
 }

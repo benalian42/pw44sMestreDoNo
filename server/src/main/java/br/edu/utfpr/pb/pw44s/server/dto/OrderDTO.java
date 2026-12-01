@@ -2,7 +2,6 @@ package br.edu.utfpr.pb.pw44s.server.dto;
 
 import br.edu.utfpr.pb.pw44s.server.model.PaymentMethod;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
@@ -12,8 +11,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * Entrada (POST /orders): addressId, paymentMethod, shipping (opcional) e items (productId + quantity).
- * Saída: todos os campos; subtotal e total são calculados pelo servidor.
+ * Entrada (POST /orders): addressId, paymentMethod e items (productId + quantity).
+ * Saída: todos os campos; frete, subtotal e total são calculados pelo servidor
+ * (o shipping enviado pelo cliente é ignorado).
  */
 @Data
 @NoArgsConstructor
@@ -33,7 +33,7 @@ public class OrderDTO {
     @NotNull
     private PaymentMethod paymentMethod;
 
-    @DecimalMin("0.00")
+    // Somente saída: na entrada o valor enviado é ignorado e o frete é calculado pelo servidor.
     private BigDecimal shipping;
 
     @NotEmpty

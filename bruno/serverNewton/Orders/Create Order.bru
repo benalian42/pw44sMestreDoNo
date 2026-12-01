@@ -25,7 +25,6 @@ body {
   {
     "addressId": {{addressId}},
     "paymentMethod": "PIX",
-    "shipping": 15.00,
     "items": [
       {
         "productId": 1,
@@ -61,11 +60,17 @@ tests {
   test("Deve calcular o total", function() {
     expect(res.body.total).to.be.a('number');
   });
+
+  test("O frete é calculado pelo servidor", function() {
+    expect(res.body.shipping).to.be.a('number');
+    expect(res.body.shipping).to.be.above(0);
+    expect(res.body.total).to.equal(res.body.subtotal + res.body.shipping);
+  });
 }
 
 docs {
   Cria um pedido para o usuário autenticado.
   Informe os itens com "productId" (ids de produtos existentes) e "quantity".
   Obrigatórios: "addressId" (endereço do PRÓPRIO usuário; rode "Create Address" antes, que guarda a variável addressId), "paymentMethod" (CREDIT_CARD, DEBIT_CARD, PIX ou BOLETO) e "items".
-  "shipping" (frete) é opcional. O preço de cada item vem SEMPRE do produto no banco (preço enviado é ignorado); subtotal e total são calculados pelo servidor.
+  Não envie "shipping": o frete é SEMPRE calculado pelo servidor (BrasilAPI + distância a partir de Curitiba) e qualquer valor enviado é ignorado. O preço de cada item também vem SEMPRE do produto no banco; subtotal e total são calculados pelo servidor.
 }

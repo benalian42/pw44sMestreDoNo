@@ -14,6 +14,7 @@ import type { NotificationState } from '@/commons/types.ts';
 import Checkout from './pages/Checkout';
 import Orders from './pages/Orders';
 import Addresses from './pages/Addresses';
+import ScrollToTop from './components/ScrollToTop';
 
 
 function App() {
@@ -35,6 +36,7 @@ function App() {
 
   return (
       <Fragment>
+        <ScrollToTop />
         <Header cartItemCount={cartItemCount} />
         <Notification notification={notification} />
         <main>

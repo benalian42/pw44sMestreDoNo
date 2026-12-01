@@ -14,6 +14,7 @@ import br.edu.utfpr.pb.pw44s.server.repository.OrderRepository;
 import br.edu.utfpr.pb.pw44s.server.repository.ProductRepository;
 import br.edu.utfpr.pb.pw44s.server.repository.UserRepository;
 import br.edu.utfpr.pb.pw44s.server.service.IOrderService;
+import br.edu.utfpr.pb.pw44s.server.service.IShippingService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,17 +38,20 @@ public class OrderServiceImpl implements IOrderService {
     private final ProductRepository productRepository;
     private final UserRepository userRepository;
     private final AddressRepository addressRepository;
+    private final IShippingService shippingService;
 
     public OrderServiceImpl(OrderRepository orderRepository,
                             OrderItemsRepository orderItemsRepository,
                             ProductRepository productRepository,
                             UserRepository userRepository,
-                            AddressRepository addressRepository) {
+                            AddressRepository addressRepository,
+                            IShippingService shippingService) {
         this.orderRepository = orderRepository;
         this.orderItemsRepository = orderItemsRepository;
         this.productRepository = productRepository;
         this.userRepository = userRepository;
         this.addressRepository = addressRepository;
+        this.shippingService = shippingService;
     }
 
     @Override
@@ -88,7 +92,8 @@ public class OrderServiceImpl implements IOrderService {
             throw new InvalidOrderException(errors);
         }
 
-        BigDecimal shipping = orderDTO.getShipping() != null ? orderDTO.getShipping() : BigDecimal.ZERO;
+        // O frete recalculado
+        BigDecimal shipping = shippingService.quote(address.getZipCode()).getValue();
 
         Order order = orderRepository.save(Order.builder()
                 .data(LocalDateTime.now())

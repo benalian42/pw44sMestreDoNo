@@ -40,21 +40,6 @@
   background-color: var(--cor-primaria);
 }
 
-.search-bar .p-inputtext {
-  border: 1px solid var(--cor-primaria);
-}
-
-.search-bar .p-button {
-  background-color: var(--cor-secundaria);
-  color: white;
-  border: 1px solid var(--cor-secundaria);
-}
-
-.search-bar .p-button:hover {
-  background-color: var(--cor-destaque);
-  border: 1px solid var(--cor-destaque);
-}
-
 .cart-icon {
   font-size: 1.5rem;
   padding: 0.3rem;
@@ -71,7 +56,7 @@
   position: relative;
 }
 
-/* Telas pequenas: busca e carrinho descem para uma linha própria, abaixo da logo e do botão de menu */
+/* Telas pequenas: carrinho e usuário descem para uma linha própria, abaixo da logo e do botão de menu */
 @media (max-width: 960px) {
   .header .p-menubar {
     flex-wrap: wrap;
@@ -85,16 +70,5 @@
 
   .header .p-menubar .p-menubar-end > div {
     justify-content: space-between;
-  }
-
-  .search-bar {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .search-bar .p-inputtext {
-    flex: 1;
-    min-width: 0;
-    width: 100%;
   }
 }

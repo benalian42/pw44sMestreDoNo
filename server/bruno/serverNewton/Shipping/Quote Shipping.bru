@@ -1,0 +1,36 @@
+meta {
+  name: Quote Shipping
+  type: http
+  seq: 1
+  tags: [
+    shipping
+  ]
+}
+
+get {
+  url: {{baseUrl}}/shipping/quote?addressId={{addressId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Deve devolver o valor do frete", function() {
+    expect(res.body.value).to.be.a('number');
+    expect(res.body.estimated).to.be.a('boolean');
+  });
+}
+
+docs {
+  Cotação de frete para um endereço do usuário autenticado (rode "Create Address" antes, que guarda a variável addressId).
+  O servidor consulta as coordenadas do CEP na BrasilAPI e calcula: R$ 10,00 + R$ 0,02 por km (distância a partir de Curitiba).
+  Se a API não responder ou não conhecer o CEP, devolve R$ 35,00 com "estimated": true.
+  O mesmo cálculo é refeito pelo servidor ao criar o pedido.
+}
